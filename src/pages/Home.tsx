@@ -1,82 +1,100 @@
 
 import { Link } from "react-router-dom";
-import { Search, MapPin, Wallet } from "lucide-react";
 
 function Home() {
   return (
-    <>
+    <main>
       <section className="hero">
         <div className="hero-content">
-          <span className="eyebrow">
-            AFFORDABLE FOOD AROUND CTU DANAO
+          <span className="hero-label">
+            AFFORDABLE FOOD DISCOVERY
           </span>
 
           <h1>
-            Gutom ka? <br />
+            Gutom ka?
+            <br />
             <span>KaonTa!</span>
           </h1>
 
           <p>
-            Discover affordable meals and local eateries
-            around CTU Danao Campus. Find food that fits
-            your budget and your cravings.
+            Discover affordable food spots around CTU Danao
+            Campus. Find delicious meals that fit your budget
+            and enjoy recommendations from fellow students.
           </p>
 
-          <Link to="/explore" className="primary-button">
-            Explore Food <Search size={18} />
+          <Link to="/explore" className="primary-btn">
+            Explore Food Spots →
           </Link>
 
-          <div className="hero-benefits">
-            <span><Wallet size={17} /> Budget-friendly</span>
-            <span><MapPin size={17} /> Near campus</span>
+          <div className="hero-note">
+            <span>Affordable meals</span>
+            <span>•</span>
+            <span>Student reviews</span>
+            <span>•</span>
+            <span>Local food spots</span>
           </div>
         </div>
 
         <div className="hero-image">
-          <div className="food-image-placeholder">
-            <span>🍛</span>
-            <h3>Good food, sulit prices!</h3>
-            <p>Discover your next favorite meal.</p>
+          <img
+            src="https://images.cookjunkie.com/recipes/ab51de26fd2a7dcd30a858eb38995559fcf14970e3eab76ec583856e333e3ec4.jpg"
+            alt="Filipino beef tapsilog with garlic rice and fried egg"
+          />
+
+          <div className="image-caption">
+            <span>Filipino favorites, all in one place.</span>
+            <strong>Good food, affordable prices!</strong>
           </div>
         </div>
       </section>
 
-      <section className="features-section">
+      <section className="features">
         <div className="section-heading">
-          <span className="eyebrow">WHY KAONTA?</span>
-          <h2>Find food that fits your budget.</h2>
+          <span>WHY KAONTA?</span>
+          <h2>Good food within your budget.</h2>
           <p>
-            Make choosing your next meal easier and more convenient.
+            Finding affordable meals around campus is now easier.
           </p>
         </div>
 
         <div className="feature-grid">
-          <article className="feature-card">
-            <span className="feature-icon">💰</span>
-            <h3>Affordable Meals</h3>
+          <div className="feature-card">
+            <div className="feature-icon">₱</div>
+            <h3>Budget-Friendly</h3>
             <p>
-              Find meals based on your available daily allowance.
+              Discover food options based on your daily allowance.
             </p>
-          </article>
+          </div>
 
-          <article className="feature-card">
-            <span className="feature-icon">🍽️</span>
-            <h3>Food Choices</h3>
+          <div className="feature-card">
+            <div className="feature-icon">🍛</div>
+            <h3>Explore Local Food</h3>
             <p>
-              Explore silog meals, rice meals, snacks, and more.
+              Find nearby eateries and discover different meals.
             </p>
-          </article>
+          </div>
 
-          <article className="feature-card">
-            <span className="feature-icon">⭐</span>
+          <div className="feature-card">
+            <div className="feature-icon">⭐</div>
             <h3>Student Reviews</h3>
             <p>
-              Read feedback and ratings from fellow students.
+              Read ratings and reviews shared by fellow students.
             </p>
-          </article>
+          </div>
         </div>
       </section>
-    </>
+
+      <section className="home-cta">
+        <h2>Ready to find your next meal?</h2>
+        <p>
+          Explore affordable food spots around CTU Danao Campus.
+        </p>
+
+        <Link to="/explore" className="primary-btn">
+          Find Food Now →
+        </Link>
+      </section>
+    </main>
   );
 }
 
