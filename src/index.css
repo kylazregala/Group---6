@@ -1,5 +1,9 @@
 
-
+/* =====================================
+   KAONTA - GLOBAL STYLES
+===================================== */
+@import "./styles/home.css";
+@import "./styles/sidebar.css";
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 
 * {
@@ -105,6 +109,15 @@ button {
 .navbar nav .register-button:hover {
   color: #fff;
   background: #96541b;
+}
+
+/* =====================================
+   CONTENT
+===================================== */
+
+.main-content {
+  flex: 1;
+  min-width: 0; /* Prevents wide tables/grids from breaking the flex layout */
 }
 
 
