@@ -398,22 +398,30 @@ function AddFoodEntry() {
           )}
         </div>
 
-        {/* I've Tried This */}
-        <div className="form-group full-width tried-checkbox">
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={hasTried}
-              onChange={(event) => setHasTried(event.target.checked)}
-            />
+        
+      {/* I've Tried This */}
+      <div className="form-group full-width tried-confirmation">
+        <label className="tried-confirmation-label">
+        <input
+        type="checkbox"
+        checked={hasTried}
+        onChange={(event) => setHasTried(event.target.checked)}
+      />
 
-            <span>I've Tried This!</span>
-          </label>
+    <span className="tried-checkbox-content">
+      <strong>I've Tried This Food</strong>
+      <small>
+        Confirm if you've personally tasted this food.
+      </small>
+    </span>
+  </label>
 
-          <small>
-            Check this if you have personally tried this food.
-          </small>
-        </div>
+  <p className="tried-confirmation-note">
+    <span>ⓘ</span>
+    Your confirmation will be recorded if you check this box.
+  </p>
+</div>
+
 
         {/* Review Notice */}
         <div className="form-note full-width">
