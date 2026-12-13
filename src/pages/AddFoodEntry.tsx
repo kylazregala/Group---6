@@ -17,6 +17,7 @@ import type {
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
 function AddFoodEntry() {
+  // Predefined dropdown options
   const categories: FoodCategory[] = [
     "Stew",
     "Soup",
@@ -45,7 +46,7 @@ function AddFoodEntry() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Food trial confirmation
+  // Optional food trial confirmation
   const [hasTried, setHasTried] = useState(false);
 
   // Feedback states
@@ -54,7 +55,7 @@ function AddFoodEntry() {
     "success" | "error" | ""
   >("");
 
-  // Generate image preview
+  // Create and clean up image preview URL
   useEffect(() => {
     if (!image) {
       setImagePreview(null);
@@ -69,7 +70,15 @@ function AddFoodEntry() {
     };
   }, [image]);
 
-  // Validate and select image
+  // Image selection and validation
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+
+    if (selectedFile) {
+      validateAndSetImage(selectedFile);
+    }
+  };
+
   const validateAndSetImage = (selectedFile: File) => {
     setMessage("");
     setMessageType("");
@@ -99,15 +108,6 @@ function AddFoodEntry() {
     setImage(selectedFile);
   };
 
-  // Image picker
-  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0];
-
-    if (selectedFile) {
-      validateAndSetImage(selectedFile);
-    }
-  };
-
   // Remove selected image
   const handleRemoveImage = () => {
     setImage(null);
@@ -117,7 +117,7 @@ function AddFoodEntry() {
     }
   };
 
-  // Drag and drop
+  // Drag-and-drop handlers
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setIsDragging(true);
@@ -158,6 +158,7 @@ function AddFoodEntry() {
     setMessage("");
     setMessageType("");
 
+    // Validate required fields
     if (
       !foodName.trim() ||
       !price ||
@@ -178,7 +179,7 @@ function AddFoodEntry() {
       return;
     }
 
-    // Matches FoodEntryFormData in types.ts
+    // Match the updated FoodEntryFormData type
     const formData: FoodEntryFormData = {
       food_name: foodName.trim(),
       price: numericPrice,
@@ -188,7 +189,7 @@ function AddFoodEntry() {
       image,
     };
 
-    // Temporary preview until Supabase integration
+    // Temporary frontend preview until Supabase integration
     console.log("Food Entry Preview:", {
       ...formData,
       has_tried: hasTried,
@@ -345,7 +346,9 @@ function AddFoodEntry() {
           >
             <div className="upload-icon">↑</div>
 
-            <p>Drag and drop your food image here</p>
+            <p>
+              Drag and drop your food image here
+            </p>
 
             <span>or</span>
 
@@ -395,30 +398,28 @@ function AddFoodEntry() {
           )}
         </div>
 
-        {/* I've Tried This Food */}
-        <div className="form-group full-width tried-checkbox">
-          <label
-            htmlFor="hasTried"
-            className="checkbox-label"
-          >
-            <input
-              type="checkbox"
-              id="hasTried"
-              checked={hasTried}
-              onChange={(event) => setHasTried(event.target.checked)}
-            />
+        
+      {/* I've Tried This Food */}
+      <div className="form-group full-width tried-checkbox">
+        <label htmlFor="hasTried" className="checkbox-label">
+          <input
+          type="checkbox"
+          id="hasTried"
+          checked={hasTried}
+          onChange={(event) => setHasTried(event.target.checked)}
+          />
+      <span>I've Tried This Food</span>
+        </label>
 
-            <span>I've Tried This Food</span>
-          </label>
+        <p className="tried-description">
+        Confirm if you've personally tasted this food.
+        </p>
 
-          <small>
-            Confirm if you've personally tasted this food.
-          </small>
+         <p className="tried-checkbox-note">
+         ⓘ Your confirmation will be recorded if you check this box.
+        </p>
+      </div>
 
-          <p className="tried-checkbox-note">
-            ⓘ Your confirmation will be recorded if you check this box.
-          </p>
-        </div>
 
         {/* Review Notice */}
         <div className="form-note full-width">
@@ -431,7 +432,7 @@ function AddFoodEntry() {
           </p>
         </div>
 
-        {/* Feedback */}
+        {/* Feedback Message */}
         {message && (
           <div
             className={`form-feedback ${
