@@ -1,9 +1,11 @@
 
 import {
   useEffect,
+  useRef,
   useState,
   type FormEvent,
   type ChangeEvent,
+  type DragEvent,
 } from "react";
 
 import type { FoodCategory } from "../types";
@@ -17,6 +19,10 @@ function AddFoodEntry() {
     "Steamed",
   ];
 
+  const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // Form states
   const [foodName, setFoodName] = useState("");
   const [price, setPrice] = useState("");
@@ -25,12 +31,11 @@ function AddFoodEntry() {
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
   const [hasTried, setHasTried] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "">(
-    ""
-  );
+  const [messageType, setMessageType] = useState<"success" | "error" | "">("");
 
-  // Generate image preview
+  // Create and clean up the selected image preview URL.
   useEffect(() => {
     if (!image) {
       setImagePreview("");
@@ -40,53 +45,76 @@ function AddFoodEntry() {
     const previewUrl = URL.createObjectURL(image);
     setImagePreview(previewUrl);
 
-    return () => {
-      URL.revokeObjectURL(previewUrl);
-    };
+    return () => URL.revokeObjectURL(previewUrl);
   }, [image]);
 
-  // Handle image selection
+  function showError(text: string) {
+    setMessage(text);
+    setMessageType("error");
+  }
+
+  // Validate and set an image selected through the picker or dropped.
+  function handleImageFile(selectedFile: File) {
+    if (!selectedFile.type.startsWith("image/")) {
+      showError("Please select a valid image file.");
+      return;
+    }
+
+    if (selectedFile.size > MAX_IMAGE_SIZE) {
+      showError("Image size must not exceed 5 MB.");
+      return;
+    }
+
+    setImage(selectedFile);
+    setMessage("");
+    setMessageType("");
+  }
+
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     const selectedFile = event.target.files?.[0];
 
-    if (!selectedFile) return;
-
-    if (!selectedFile.type.startsWith("image/")) {
-      setMessage("Please select a valid image file.");
-      setMessageType("error");
-      event.target.value = "";
-      return;
+    if (selectedFile) {
+      handleImageFile(selectedFile);
     }
 
-    if (selectedFile.size > 5 * 1024 * 1024) {
-      setMessage("Image size must not exceed 5 MB.");
-      setMessageType("error");
-      event.target.value = "";
-      return;
-    }
-
-    setMessage("");
-    setMessageType("");
-    setImage(selectedFile);
+    // Allows selecting the same file again after removing it.
+    event.target.value = "";
   }
 
-  // Remove selected image
+  function handleDragOver(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setIsDragging(true);
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsDragging(false);
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setIsDragging(false);
+
+    const droppedFile = event.dataTransfer.files?.[0];
+
+    if (droppedFile) {
+      handleImageFile(droppedFile);
+    }
+  }
+
   function removeImage() {
     setImage(null);
 
-    const fileInput = document.getElementById(
-      "foodImage"
-    ) as HTMLInputElement | null;
-
-    if (fileInput) {
-      fileInput.value = "";
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   }
 
-  // Handle form submission
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     setMessage("");
     setMessageType("");
 
@@ -96,67 +124,74 @@ function AddFoodEntry() {
       !category ||
       !address.trim()
     ) {
-      setMessage("Please complete all required fields.");
-      setMessageType("error");
+      showError("Please complete all required fields.");
       return;
     }
 
-    if (!Number.isFinite(Number(price)) || Number(price) <= 0) {
-      setMessage("Please enter a valid food price.");
-      setMessageType("error");
+    const numericPrice = Number(price);
+
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      showError("Please enter a valid food cost greater than zero.");
       return;
     }
 
-    // Temporary frontend submission.
-    // Supabase integration will be added once the database is ready.
-    console.log("Food Entry Details:", {
+    // Temporary frontend-only preview.
+    // Database insertion and Storage upload will be added with Supabase.
+    const foodEntryPreview = {
       food_name: foodName.trim(),
-      price: Number(price),
+      price: numericPrice,
       category,
       address_description: address.trim(),
       image,
       has_tried: hasTried,
       status: "pending",
-    });
+    };
+
+    console.log("Food Entry Preview:", foodEntryPreview);
 
     setMessage(
-      "Your food entry has passed frontend validation! Database submission will be enabled once Supabase is ready."
+      "Your form is valid! This is a preview only. Your food entry will be submitted for administrative review once database integration is ready."
     );
     setMessageType("success");
   }
 
   return (
     <main className="page-container add-food-page">
-      <span className="eyebrow">SHARE AFFORDABLE FOOD</span>
+      <div className="add-food-heading">
+        <span className="eyebrow">SHARE AFFORDABLE FOOD</span>
 
-      <h1>Add a Food Entry</h1>
+        <h1>Add a Food Entry</h1>
 
-      <p className="add-food-intro">
-        Help fellow CTU-Danao students discover affordable meals by
-        sharing food options within their budget.
-      </p>
+        <p className="add-food-intro">
+          Help fellow CTU-Danao students discover affordable meals
+          by sharing food options within their budget.
+        </p>
+      </div>
 
       <form className="food-entry-form" onSubmit={handleSubmit}>
         {/* Food Name */}
         <div className="form-group">
-          <label htmlFor="foodName">Food Name *</label>
+          <label htmlFor="foodName">Food Name <span>*</span></label>
 
           <input
             id="foodName"
+            name="foodName"
             type="text"
             placeholder="e.g. Chicken Adobo"
             value={foodName}
             onChange={(event) => setFoodName(event.target.value)}
+            maxLength={100}
             required
           />
         </div>
 
-        {/* Food Price */}
+        {/* Cost */}
         <div className="form-group">
-          <label htmlFor="price">Cost (₱) *</label>
+          <label htmlFor="price">Cost (₱) <span>*</span></label>
 
           <input
             id="price"
+            name="price"
             type="number"
             min="0.01"
             step="0.01"
@@ -169,10 +204,11 @@ function AddFoodEntry() {
 
         {/* Food Category */}
         <div className="form-group">
-          <label htmlFor="category">Food Category *</label>
+          <label htmlFor="category">Food Category <span>*</span></label>
 
           <select
             id="category"
+            name="category"
             value={category}
             onChange={(event) =>
               setCategory(event.target.value as FoodCategory | "")
@@ -190,85 +226,116 @@ function AddFoodEntry() {
         </div>
 
         {/* Descriptive Address */}
-        <div className="form-group">
-          <label htmlFor="address">Descriptive Address *</label>
+        <div className="form-group full-width">
+          <label htmlFor="address">
+            Descriptive Address <span>*</span>
+          </label>
 
           <textarea
             id="address"
+            name="address"
             rows={4}
-            placeholder="e.g. Near the basketball court or beside the sari-sari store."
+            placeholder="Describe the location using nearby landmarks (e.g., near the basketball court or beside the sari-sari store)."
             value={address}
             onChange={(event) => setAddress(event.target.value)}
+            maxLength={300}
             required
           />
 
           <small>
             Use recognizable landmarks or nearby reference points.
-            Avoid exact residential addresses or full business names.
+            Do not provide exact residential addresses or full business names.
           </small>
         </div>
 
         {/* Food Image */}
-        <div className="form-group">
+        <div className="form-group full-width">
           <label htmlFor="foodImage">Food Image</label>
 
-          <input
-            id="foodImage"
-            type="file"
-            accept="image/*"
-            onChange={handleImageChange}
-          />
+          <div
+            className={`image-upload-area ${isDragging ? "dragging" : ""}`}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            <div className="upload-icon" aria-hidden="true">
+              ↑
+            </div>
 
-          <small>
-            Upload an actual image of the food. Maximum file size: 5 MB.
-          </small>
+            <p className="upload-title">
+              Drag and drop your food image here
+            </p>
+
+            <p className="upload-subtitle">or choose an image from your device</p>
+
+            <input
+              ref={fileInputRef}
+              id="foodImage"
+              name="foodImage"
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+            />
+
+            <small>Image files only · Maximum size: 5 MB</small>
+          </div>
 
           {imagePreview && (
             <div className="image-preview">
-              <img
-                src={imagePreview}
-                alt="Selected food preview"
-              />
+              <img src={imagePreview} alt="Preview of selected food" />
 
-              <button
-                type="button"
-                className="remove-image-btn"
-                onClick={removeImage}
-              >
-                Remove Image
-              </button>
+              <div className="image-preview-info">
+                <strong>{image?.name}</strong>
+                <small>
+                  {image ? `${(image.size / 1024 / 1024).toFixed(2)} MB` : ""}
+                </small>
+
+                <button
+                  type="button"
+                  className="remove-image-btn"
+                  onClick={removeImage}
+                >
+                  Remove Image
+                </button>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Tried This Checkbox */}
+        {/* Optional Tried This Checkbox */}
         <label className="tried-checkbox">
           <input
             type="checkbox"
+            name="hasTried"
             checked={hasTried}
             onChange={(event) => setHasTried(event.target.checked)}
           />
 
           <span>I've Tried This!</span>
+          <small>Check this if you have personally tried this food.</small>
         </label>
 
-        {/* Submission Notice */}
-        <p className="form-note">
-          Your submission will be marked as pending until reviewed
-          by an administrator.
-        </p>
+        {/* Review Notice */}
+        <div className="form-note">
+          <strong>Before you submit</strong>
+          <p>
+            Food entries will be marked as pending and must be reviewed
+            by an administrator before appearing to other students.
+          </p>
+        </div>
 
-        {/* Feedback Message */}
+        {/* Feedback */}
         {message && (
           <div
             className={`form-feedback ${messageType}`}
             role="status"
+            aria-live="polite"
           >
             {message}
           </div>
         )}
 
-        {/* Submit Button */}
+        {/* Submit */}
         <button
           type="submit"
           className="primary-button submit-food-btn"

@@ -1,184 +1,268 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+/* =========================================
+   EXISTING KAONTA STYLES
+   KEEP ALL YOUR ORIGINAL CSS ABOVE
+   ========================================= */
+
+
+/* =========================================
+   ADD FOOD PAGE DESIGN ONLY
+   ========================================= */
+
+.add-food-page {
+  width: min(100% - 40px, 900px);
+  margin: 0 auto;
+  padding: 65px 0 85px;
+  color: #29251f;
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+.add-food-page .eyebrow {
+  display: inline-block;
+  color: #c16b20;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
 }
 
-#center {
+.add-food-page h1 {
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin: 0 0 12px;
+  color: #29251f;
+}
+
+.add-food-page .add-food-intro {
+  color: #77716a;
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 650px;
+  margin: 0 0 32px;
+}
+
+.add-food-page .food-entry-form {
+  background: #fff;
+  border: 1px solid #eee5da;
+  border-radius: 18px;
+  padding: 35px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  box-shadow: 0 8px 30px rgba(75, 48, 20, 0.06);
+}
+
+.add-food-page .form-group {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  gap: 9px;
+  min-width: 0;
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+.add-food-page .form-group label {
+  color: #37312a;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
+.add-food-page .form-group input:not([type="checkbox"]):not([type="file"]),
+.add-food-page .form-group select,
+.add-food-page .form-group textarea {
   width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border: 1px solid #e5ded4;
+  border-radius: 9px;
+  background: #fffdfb;
+  color: #302b25;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+.add-food-page .form-group input:focus,
+.add-food-page .form-group select:focus,
+.add-food-page .form-group textarea:focus {
+  border-color: #c16b20;
+  box-shadow: 0 0 0 3px rgba(193, 107, 32, 0.12);
+}
+
+.add-food-page .form-group textarea {
+  resize: vertical;
+  min-height: 115px;
+  line-height: 1.6;
+}
+
+.add-food-page .form-group small {
+  color: #898178;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.add-food-page .form-group:has(#address),
+.add-food-page .form-group:has(#foodImage) {
+  grid-column: 1 / -1;
+}
+
+/* Image upload */
+
+.add-food-page input[type="file"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1.5px dashed #ddc9b5;
+  border-radius: 10px;
+  background: #fffaf4;
+  color: #776b5d;
+}
+
+.add-food-page input[type="file"]::file-selector-button {
+  background: #c16b20;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 15px;
+  margin-right: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Image preview */
+
+.add-food-page .image-preview {
+  margin-top: 12px;
+  padding: 12px;
+  background: #fffaf4;
+  border: 1px solid #eee5da;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.add-food-page .image-preview img {
+  width: 120px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.add-food-page .remove-image-btn {
+  border: none;
+  background: #f8e8e3;
+  color: #b34a37;
+  padding: 10px 15px;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Checkbox */
+
+.add-food-page .tried-checkbox {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px;
+  background: #fff8ef;
+  border: 1px solid #f0dfc9;
+  border-radius: 9px;
+  color: #493b2c;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-food-page .tried-checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: #c16b20;
+}
+
+/* Notice and feedback */
+
+.add-food-page .form-note {
+  grid-column: 1 / -1;
+  background: #fff8eb;
+  border-left: 3px solid #d38a35;
+  padding: 13px 15px;
+  border-radius: 5px;
+  color: #80643e;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.add-food-page .form-feedback {
+  grid-column: 1 / -1;
+  padding: 14px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.add-food-page .form-feedback.success {
+  background: #edf8ef;
+  border: 1px solid #c8e8cf;
+  color: #26713b;
+}
+
+.add-food-page .form-feedback.error {
+  background: #fff0ed;
+  border: 1px solid #f2c9c1;
+  color: #b53d2e;
+}
+
+/* Submit button */
+
+.add-food-page .submit-food-btn {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 15px 22px;
+  background: #c16b20;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.add-food-page .submit-food-btn:hover {
+  background: #a95717;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(193, 107, 32, 0.2);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  .add-food-page {
+    width: min(100% - 30px, 900px);
+    padding: 40px 0 55px;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .add-food-page .food-entry-form {
+    grid-template-columns: 1fr;
+    padding: 22px 18px;
+    gap: 20px;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+
+  .add-food-page .form-group:has(#address),
+  .add-food-page .form-group:has(#foodImage),
+  .add-food-page .tried-checkbox,
+  .add-food-page .form-note,
+  .add-food-page .form-feedback,
+  .add-food-page .submit-food-btn {
+    grid-column: 1;
+  }
+
+  .add-food-page .image-preview img {
+    width: 100%;
+    height: 180px;
   }
 }
