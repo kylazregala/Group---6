@@ -53,7 +53,7 @@ export type FoodEntry = {
 export type FoodEntryFormData = {
   food_name: string
   price: number
-  category: FoodCategory
+  food_category: FoodCategory
   location_category: LocationCategory
   address_description: string
   image: File | null
@@ -108,7 +108,7 @@ export type FoodEntryInsert = {
   user_id: string
   food_name: string
   price: number
-  category: FoodCategory
+  food_category: FoodCategory
   location_category: LocationCategory
   address_description: string
   image_path?: string | null
@@ -120,7 +120,7 @@ export type FoodEntryInsert = {
 export type FoodEntryUpdate = {
   food_name?: string
   price?: number
-  category?: FoodCategory
+  food_category?: FoodCategory
   location_category?: LocationCategory
   address_description?: string
   image_path?: string | null
