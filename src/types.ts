@@ -38,7 +38,7 @@ export type FoodEntry = {
     user_id: string
     food_name: string
     food_category: FoodCategory
-    location_category:LocationCategory
+    location_category: LocationCategory
     address_description: string
     image_path: string | null
     status: FoodEntryStatus
