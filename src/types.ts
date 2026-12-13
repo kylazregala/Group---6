@@ -1,6 +1,7 @@
 export type UserRole = 'student' | 'admin';
 export type FoodEntryStatus = 'pending' | 'approved' | 'rejected';
 export type FoodCategory = 'Stew' | 'Soup' | 'Fried' | 'Boiled' | 'Steamed';
+export type LocationCategory = 'Inside Campus' | 'Outside Campus';
 export type FoodEntryCardVariant = 'favorite' | 'browse' | 'manage' | 'moderate';
 export type RejectionReason = 'Price Outdated' | 'Not A Food Image' | 'Other';
 
@@ -37,6 +38,7 @@ export type FoodEntry = {
     user_id: string
     food_name: string
     food_category: FoodCategory
+    location_category: LocationCategory
     address_description: string
     image_path: string | null
     status: FoodEntryStatus
@@ -51,7 +53,8 @@ export type FoodEntry = {
 export type FoodEntryFormData = {
   food_name: string
   price: number
-  category: FoodCategory
+  food_category: FoodCategory
+  location_category: LocationCategory
   address_description: string
   image: File | null
 }
@@ -105,7 +108,8 @@ export type FoodEntryInsert = {
   user_id: string
   food_name: string
   price: number
-  category: FoodCategory
+  food_category: FoodCategory
+  location_category: LocationCategory
   address_description: string
   image_path?: string | null
   status?: FoodEntryStatus
@@ -116,7 +120,8 @@ export type FoodEntryInsert = {
 export type FoodEntryUpdate = {
   food_name?: string
   price?: number
-  category?: FoodCategory
+  food_category?: FoodCategory
+  location_category?: LocationCategory
   address_description?: string
   image_path?: string | null
   status?: "pending"
