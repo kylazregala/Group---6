@@ -177,8 +177,6 @@ function AdminDashboard() {
             </section>
           </>
         )}
-
-        <footer className="admin-footer">KaonTa Admin Dashboard</footer>
       </main>
     </div>
   );
