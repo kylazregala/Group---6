@@ -1,7 +1,6 @@
-
 import { supabase } from "../lib/supabaseClient";
 import type { FoodEntryFormData } from "../types";
-import { uploadFoodEntryImage } from "../services/uploadFoodEntryImage";
+import { uploadFoodEntryImage } from "./uploadFoodEntryImage";
 
 export async function addFoodEntry(entry: FoodEntryFormData): Promise<void> {
     // Get the currently authenticated user
