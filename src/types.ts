@@ -15,8 +15,7 @@ export type FoodCategory =
     | 'Milk Tea'
     | 'Other Beverages'
     | 'Snacks'
-    | 'Desserts'
-    | 'Other';
+    | 'Desserts';
 
 export const FOOD_CATEGORIES: FoodCategory[] = [
     'Stew',
@@ -30,8 +29,7 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     'Milk Tea',
     'Other Beverages',
     'Snacks',
-    'Desserts',
-    'Other'
+    'Desserts'
 ];
 
 export type LocationCategory = 'Inside Campus' | 'Outside Campus';
@@ -113,17 +111,6 @@ export type FoodEntryFormData = {
 export type RejectFoodEntryFormData = {
     rejection_reason: RejectionReason;
     rejection_note: string;
-};
-
-// ==========================================
-// FOOD_TRIALS DB TABLE
-// ==========================================
-
-export type FoodEntryTrial = {
-    id: string;
-    user_id: string;
-    food_entry_id: number;
-    created_at: string;
 };
 
 // ==========================================

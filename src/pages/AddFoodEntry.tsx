@@ -67,6 +67,75 @@ function AddFoodEntry() {
     "success" | "error" | ""
   >("");
 
+  const notificationRef = useRef<HTMLDivElement>(null);
+
+  const [scrollRequest, setScrollRequest] = useState(0);
+
+  // =====================================
+  // SCROLL PAGE AND SCROLLABLE CONTAINERS
+  // =====================================
+
+  const scrollPageToTop = () => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "smooth",
+    });
+
+    document.documentElement.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "smooth",
+    });
+
+    document.body.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "smooth",
+    });
+
+    let parent = notificationRef.current?.parentElement;
+
+    while (parent) {
+      parent.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "smooth",
+      });
+
+      parent = parent.parentElement;
+    }
+  };
+
+  useEffect(() => {
+    if (scrollRequest === 0) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      scrollPageToTop();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [scrollRequest]);
+
+  // =====================================
+  // SHOW NOTIFICATION
+  // =====================================
+
+  const showNotification = (
+    text: string,
+    type: "success" | "error",
+    shouldScroll = false
+  ) => {
+    setMessage(text);
+    setMessageType(type);
+
+    if (shouldScroll) {
+      setScrollRequest((previous) => previous + 1);
+    }
+  };
+
   // =====================================
   // CLEAR NOTIFICATION
   // =====================================
@@ -74,17 +143,6 @@ function AddFoodEntry() {
   const clearNotification = () => {
     setMessage("");
     setMessageType("");
-  };
-
-  // =====================================
-  // SCROLL TO TOP
-  // =====================================
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
   };
 
   // =====================================
@@ -114,9 +172,10 @@ function AddFoodEntry() {
     clearNotification();
 
     if (!selectedFile.type.startsWith("image/")) {
-      setMessage("Please select a valid image file.");
-      setMessageType("error");
-      scrollToTop();
+      showNotification(
+        "Please select a valid image file.",
+        "error"
+      );
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -126,9 +185,10 @@ function AddFoodEntry() {
     }
 
     if (selectedFile.size > MAX_IMAGE_SIZE) {
-      setMessage("Image size must not exceed 5MB.");
-      setMessageType("error");
-      scrollToTop();
+      showNotification(
+        "Image size must not exceed 5MB.",
+        "error"
+      );
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -156,18 +216,17 @@ function AddFoodEntry() {
 
       setImage(webpFile);
 
-      setMessage(
-        "Image successfully compressed and converted to WebP."
+      showNotification(
+        "Image successfully compressed and converted to WebP.",
+        "success"
       );
-      setMessageType("success");
     } catch (error) {
       console.error("Image compression error:", error);
 
-      setMessage(
-        "Unable to process this image. Please try another image."
+      showNotification(
+        "Unable to process this image. Please try another image.",
+        "error"
       );
-      setMessageType("error");
-      scrollToTop();
     } finally {
       setIsCompressing(false);
 
@@ -269,7 +328,6 @@ function AddFoodEntry() {
       return;
     }
 
-    // Validate required fields
     if (
       !foodName.trim() ||
       !price ||
@@ -277,23 +335,27 @@ function AddFoodEntry() {
       !locationCategory ||
       !address.trim()
     ) {
-      setMessage("Please complete all required fields.");
-      setMessageType("error");
-      scrollToTop();
+      showNotification(
+        "Please complete all required fields.",
+        "error",
+        true
+      );
+
       return;
     }
 
-    // Validate price
     const numericPrice = Number(price);
 
     if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
-      setMessage("Please enter a valid cost greater than zero.");
-      setMessageType("error");
-      scrollToTop();
+      showNotification(
+        "Please enter a valid cost greater than zero.",
+        "error",
+        true
+      );
+
       return;
     }
 
-    // Prepare food entry data
     const formData: FoodEntryFormData = {
       food_name: foodName.trim(),
       price: numericPrice,
@@ -306,37 +368,27 @@ function AddFoodEntry() {
     try {
       setIsSubmitting(true);
 
-      // Submit to Supabase
       await addFoodEntry(formData);
 
-      // Reset form
       resetForm();
 
-      // Display success notification
-      setMessage(
-        "Food entry successfully submitted for administrative review!"
+      showNotification(
+        "Food entry successfully submitted for administrative review!",
+        "success",
+        true
       );
-
-      setMessageType("success");
-
-      // Automatically scroll to the top
-      scrollToTop();
 
       console.log("Food entry successfully submitted.");
     } catch (error) {
       console.error("Food entry submission error:", error);
 
-      // Display error notification
-      setMessage(
+      showNotification(
         error instanceof Error
           ? error.message
-          : "Something went wrong while submitting your food entry."
+          : "Something went wrong while submitting your food entry.",
+        "error",
+        true
       );
-
-      setMessageType("error");
-
-      // Automatically scroll to the top
-      scrollToTop();
     } finally {
       setIsSubmitting(false);
     }
@@ -352,6 +404,7 @@ function AddFoodEntry() {
       {/* TOP POPUP NOTIFICATION */}
       {message && (
         <div
+          ref={notificationRef}
           className={`form-feedback top-notification ${
             messageType === "success" ? "success" : "error"
           }`}
