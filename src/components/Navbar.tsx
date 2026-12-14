@@ -9,7 +9,7 @@ function Navbar() {
         <span>KaonTa</span>
       </NavLink>
 
-      <nav>
+      {/*<nav>
         <NavLink to="/">Home</NavLink>
         <a href="/#about">About</a>
         <a href="/#contact">Contact</a>
@@ -19,7 +19,8 @@ function Navbar() {
         <Link to="/register" className="register-button">
           Register
         </Link>
-      </nav>
+      </nav>*/}
+      
     </header>
   );
 }
