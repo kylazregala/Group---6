@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 
 import { supabase } from "./lib/supabaseClient";
-import type { UserRole } from "./types";
-import type { Profile } from "./types";
+import type { UserRole, Profile } from "./types";
 import { getUserProfile } from "./services/profileService";
 
 import Navbar from "./components/Navbar";
@@ -16,6 +15,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddFoodEntry from "./pages/AddFoodEntry";
 import ManageFoodEntries from "./pages/ManageFoodEntries";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
 
 function App() {
   const navigate = useNavigate();
@@ -128,7 +129,6 @@ function App() {
               element={role ? <Navigate to="/" /> : <Login />}
             />
             <Route path="/browse-food" element={<Explore />} />
-
             <Route
               path="/add-food"
               element={
@@ -141,7 +141,8 @@ function App() {
                 )
               }
             />
-
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
             <Route
               path="/manage-food"
               element={
@@ -152,7 +153,6 @@ function App() {
                 )
               }
             />
-
             <Route
               path="/admin-dashboard"
               element={
@@ -163,7 +163,6 @@ function App() {
                 )
               }
             />
-
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
 
