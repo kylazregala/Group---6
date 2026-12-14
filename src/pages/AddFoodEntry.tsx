@@ -10,10 +10,12 @@ import {
 
 import imageCompression from "browser-image-compression";
 
-import type {
-  FoodCategory,
-  LocationCategory,
-  FoodEntryFormData,
+import {
+  FOOD_CATEGORIES,
+  LOCATION_CATEGORIES,
+  type FoodCategory,
+  type LocationCategory,
+  type FoodEntryFormData,
 } from "../types";
 
 import { addFoodEntry } from "../services/foodEntryService";
@@ -28,20 +30,6 @@ const compressionOptions = {
 };
 
 function AddFoodEntry() {
-  // Dropdown options
-  const categories: FoodCategory[] = [
-    "Stew",
-    "Soup",
-    "Fried",
-    "Boiled",
-    "Steamed",
-  ];
-
-  const locationCategories: LocationCategory[] = [
-    "Inside Campus",
-    "Outside Campus",
-  ];
-
   // Form states
   const [foodName, setFoodName] = useState("");
   const [price, setPrice] = useState("");
@@ -365,7 +353,7 @@ function AddFoodEntry() {
           >
             <option value="">Select food category</option>
 
-            {categories.map((item) => (
+            {FOOD_CATEGORIES.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -392,7 +380,7 @@ function AddFoodEntry() {
           >
             <option value="">Select location category</option>
 
-            {locationCategories.map((item) => (
+            {LOCATION_CATEGORIES.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>

@@ -3,11 +3,43 @@ export type UserRole = 'student' | 'admin';
 
 export type FoodEntryStatus = 'pending' | 'approved' | 'rejected';
 
-export const FOOD_CATEGORIES: FoodCategory[] = ['Stew', 'Soup', 'Fried', 'Boiled', 'Steamed'];
-export type FoodCategory = 'Stew' | 'Soup' | 'Fried' | 'Boiled' | 'Steamed';
+export type FoodCategory =
+    | 'Stew'
+    | 'Soup'
+    | 'Fried'
+    | 'Boiled'
+    | 'Steamed'
+    | 'Soda'
+    | 'Coffee'
+    | 'Juice'
+    | 'Milk Tea'
+    | 'Other Beverages'
+    | 'Snacks'
+    | 'Desserts'
+    | 'Other';
 
-export const LOCATION_CATEGORIES: LocationCategory[] = ['Inside Campus', 'Outside Campus'];
+export const FOOD_CATEGORIES: FoodCategory[] = [
+    'Stew',
+    'Soup',
+    'Fried',
+    'Boiled',
+    'Steamed',
+    'Soda',
+    'Coffee',
+    'Juice',
+    'Milk Tea',
+    'Other Beverages',
+    'Snacks',
+    'Desserts',
+    'Other'
+];
+
 export type LocationCategory = 'Inside Campus' | 'Outside Campus';
+
+export const LOCATION_CATEGORIES: LocationCategory[] = [
+    'Inside Campus',
+    'Outside Campus'
+];
 
 export type FoodEntryCardVariant = 'favorite' | 'browse' | 'manage' | 'moderate';
 
@@ -98,9 +130,6 @@ export type FoodEntryTrial = {
 // FOOD ENTRY INSERT / UPDATE / MODERATION
 // ==========================================
 
-// Data required when creating a food entry.
-// Database-generated fields are excluded.
-
 export type FoodEntryInsert = {
     user_id: string;
     food_name: string;
@@ -112,9 +141,6 @@ export type FoodEntryInsert = {
     status?: FoodEntryStatus;
 };
 
-// Data allowed when a student edits their entry.
-// The application should reset its status to pending.
-
 export type FoodEntryUpdate = {
     food_name?: string;
     price?: number;
@@ -125,8 +151,6 @@ export type FoodEntryUpdate = {
     status?: "pending";
 };
 
-// Data used when an admin approves or rejects an entry.
-
 export type FoodEntryModeration = {
     status: "approved" | "rejected";
     reviewed_by: string;
@@ -135,8 +159,9 @@ export type FoodEntryModeration = {
     rejection_note?: string | null;
 };
 
-// Data used when creating a food trial.
-// food_entry_id uses number because food_entries.id is a number.
+// ==========================================
+// FOOD TRIAL INSERT
+// ==========================================
 
 export type FoodTrialInsert = {
     user_id: string;
