@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { FoodEntry } from "../types";
-import { getFoodEntries } from "../services/foodEntryService";
+import type { FoodEntry } from "../../types";
+import { getFoodEntries } from "../../services/foodEntryService";
 
 function AdminDashboard() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);

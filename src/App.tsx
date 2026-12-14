@@ -16,7 +16,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddFoodEntry from "./pages/AddFoodEntry";
 import ManageFoodEntries from "./pages/ManageFoodEntries";
-import AdminDashboard from "./pages/AdminDashboard";
+import AdminDashboard from "./pages/Homes/AdminDashboard";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 

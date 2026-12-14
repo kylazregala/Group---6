@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import type { UserRole, FoodEntry } from "../types";
 import { getTopFoodEntries } from "../services/topFoodService";
+import AdminDashboard from "./Homes/AdminDashboard";
 
 type HomeProps = {
   role: UserRole | null;
@@ -237,6 +238,8 @@ function Home({ role }: HomeProps) {
           )}
         </section>
       )}
+
+      {role === "admin" && <AdminDashboard />}
 
       {/* QUICK ACTION CARDS */}
       <section
