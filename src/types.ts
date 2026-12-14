@@ -4,6 +4,8 @@ export type UserRole = 'student' | 'admin';
 
 export type FoodEntryStatus = 'pending' | 'approved' | 'rejected';
 
+export const FOOD_ENTRY_STATUS: FoodEntryStatus[] = ['pending', 'approved', 'rejected'];
+
 export type FoodCategory =
     | 'Stew'
     | 'Soup'
@@ -42,6 +44,8 @@ export const LOCATION_CATEGORIES: LocationCategory[] = [
 export type FoodEntryCardVariant = 'favorite' | 'browse' | 'manage' | 'moderate';
 
 export type RejectionReason = 'Price Outdated' | 'Not A Food Image' | 'Other';
+
+export const REJECTION_REASON: RejectionReason[] = ['Price Outdated', 'Not A Food Image', 'Other'];
 
 // ==========================================
 // PROFILES DB TABLE
