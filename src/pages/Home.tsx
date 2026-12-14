@@ -38,21 +38,7 @@ function Home() {
                 fontWeight: 600,
               }}
             >
-              Register
-            </Link>
-            <Link
-              to="/login"
-              style={{
-                padding: "13px 22px",
-                color: "#514a42",
-                background: "#fff",
-                border: "1.5px solid #ded8ce",
-                borderRadius: "9px",
-                fontSize: "14px",
-                fontWeight: 600,
-              }}
-            >
-              Login
+              Create Account
             </Link>
           </div>
 
@@ -158,7 +144,11 @@ function Home() {
             <div className="feature-icon">💬</div>
             <h3>Student Community</h3>
             <p>
-              Create an account to submit food spots and help fellow students eat well on a budget.
+              Already have an account?{" "}
+              <Link to="/login" style={{ color: "#b86b24", fontWeight: 600 }}>
+                Login here
+              </Link>{" "}
+              to manage entries and confirm tried meals.
             </p>
           </div>
         </div>
@@ -168,26 +158,12 @@ function Home() {
       <section className="home-cta" style={{ background: "#f7f2e9" }}>
         <h2>Ready to find your next meal?</h2>
         <p>
-          Sign up or log in to share your favorite food spots around CTU Danao Campus.
+          Browse approved meals around CTU Danao Campus or log in to share your own finds.
         </p>
 
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "12px" }}>
           <Link to="/browse-food" className="primary-btn">
             Find Food Now →
-          </Link>
-          <Link
-            to="/register"
-            style={{
-              padding: "14px 25px",
-              color: "#b86b24",
-              background: "#fff",
-              border: "1.5px solid #b86b24",
-              borderRadius: "9px",
-              fontSize: "14px",
-              fontWeight: 600,
-            }}
-          >
-            Create Account
           </Link>
           <Link
             to="/login"
