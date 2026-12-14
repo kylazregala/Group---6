@@ -5,12 +5,10 @@ export type LocationCategory = 'Inside Campus' | 'Outside Campus';
 export type FoodEntryCardVariant = 'favorite' | 'browse' | 'manage' | 'moderate';
 export type RejectionReason = 'Price Outdated' | 'Not A Food Image' | 'Other';
 
-// Data needed by the Student Favorites section.
-export type StudentFavorite = FoodEntryWithDetails;
-
 // PROFILES DB TABLE
 export type Profile = {
     id: string
+    username: string
     email: string
     password: string
     role: UserRole
@@ -34,22 +32,27 @@ export type ChangePasswordFormData = {
 
 // FOOD_ENTRIES DB TABLE
 export type FoodEntry = {
-    id: number
-    user_id: string
-    food_name: string
-    food_category: FoodCategory
-    location_category: LocationCategory
-    price: number
-    address_description: string
-    image_path: string | null
-    status: FoodEntryStatus
-    rejection_reason: RejectionReason | null
-    rejection_others_note: string | null
-    reviewed_by: string | null
-    reviewed_at: string | null
-    created_at: string
-    updated_at: string
-}
+    id: number;
+    user_id: string;
+    food_name: string;
+    food_category: FoodCategory;
+    location_category: LocationCategory;
+    price: number;
+    address_description: string;
+    image_path: string | null;
+    status: FoodEntryStatus;
+    rejection_reason: RejectionReason | null;
+    rejection_others_note: string | null;
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+    created_at: string;
+    updated_at: string;
+
+    username: string;
+    trial_count: number;
+    image_url: string | null;
+    has_tried: boolean;
+};
 
 export type FoodEntryFormData = {
   food_name: string
@@ -69,38 +72,8 @@ export type RejectFoodEntryFormData = {
 export type FoodEntryTrial = {
     id: string
     user_id: string
-    food_entry_id: string
-    created_at: number
-}
-
-// Food entry with the profile of its submitter.
-export type FoodEntryWithSubmitter = FoodEntry & {
-    submitter: Profile
-}
-
-// Food entry with its confirmation count.
-export type FoodEntryWithTrialCount = FoodEntry & {
-    trial_count: number
-}
-
-// Food entry with submitter information
-// and confirmation count.
-export type FoodEntryWithDetails = FoodEntry & {
-    submitter: Profile
-    trial_count: number
-}
-
-// Food entry with submitter, confirmation count,
-// and the profile of the reviewing admin.
-export type FoodEntryWithReviewDetails = FoodEntry & {
-    submitter: Profile
-    trial_count: number
-    reviewer: Profile | null
-}
-
-// Food trial with the student who confirmed it.
-export type FoodTrialWithStudent = FoodEntryTrial & {
-    student: Profile
+    food_entry_id: number
+    created_at: string
 }
 
 // Data required when creating a food entry.
@@ -138,7 +111,7 @@ export type FoodEntryModeration = {
 };
 
 // Data used when creating a food trial.
-export type FoodEntryTrialInsert = {
+export type FoodTrialInsert = {
   user_id: string
   food_entry_id: string
 };
@@ -146,12 +119,10 @@ export type FoodEntryTrialInsert = {
 // ==========================================
 // REUSABLE COMPONENT PROPS
 // ==========================================
-
-// Shared data for FoodEntryCard variants.
-export type FoodEntryCardData = {
-  food_entry: FoodEntryWithDetails
-  variant: FoodEntryCardVariant
-}
+export type FoodEntryCardProps = {
+    food_entry: FoodEntry;
+    variant: FoodEntryCardVariant;
+};
 
 
 // ==============================================================================================================================

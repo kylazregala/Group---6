@@ -1,7 +1,7 @@
 import { supabase } from "../lib/supabaseClient";
-import type { FoodEntryTrialInsert } from "../types";
+import type { FoodTrialInsert } from "../types";
 
-export async function addFoodTrial(trial: FoodEntryTrialInsert): Promise<void> {
+export async function addFoodTrial(trial: FoodTrialInsert): Promise<void> {
 
     // Get the authenticated user
     const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -20,7 +20,7 @@ export async function addFoodTrial(trial: FoodEntryTrialInsert): Promise<void> {
     if (error) throw error;
 }
 
-export async function removeFoodTrial(trial: FoodEntryTrialInsert): Promise<void> {
+export async function removeFoodTrial(trial: FoodTrialInsert): Promise<void> {
 
     // Get the authenticated user
     const { data: { user }, error: userError } =
