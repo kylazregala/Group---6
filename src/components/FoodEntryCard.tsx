@@ -43,7 +43,7 @@ function FoodEntryCard({
 
           <div className="food-card-footer">
             <span className="trial-count">
-              ♥ {food_entry.trial_count} students tried this
+              ♥ {food_entry.trial_count} student/s tried this
             </span>
 
             <button
@@ -118,7 +118,7 @@ function FoodEntryCard({
 
           <div className="food-card-footer">
             <span className="trial-count">
-              ♥ {food_entry.trial_count} students tried this
+              ♥ {food_entry.trial_count} student/s tried this
             </span>
 
             <div style={{ display: "flex", gap: "8px" }}>
