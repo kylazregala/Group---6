@@ -17,7 +17,7 @@ function Navbar() {
       </NavLink>
 
       <nav>
-        <NavLink to="/">Dashboard</NavLink>
+        <NavLink to="/">Home</NavLink>
         <NavLink to="/about">About</NavLink>
         <NavLink to="/contact">Contact</NavLink>
         <Link to="/login" className="login-link">

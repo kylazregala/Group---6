@@ -12,7 +12,7 @@ function About() {
           marginBottom: "24px",
         }}
       >
-        <span className="eyebrow">ABOUT KAONTA</span>
+        <span className="hero-label">ABOUT</span>
         <h1 style={{ marginTop: "8px", marginBottom: "12px" }}>
           About KaonTa
         </h1>
@@ -75,7 +75,7 @@ function About() {
       </div>
 
       <Link to="/" className="primary-btn">
-        ← Back to Dashboard
+        ← Back to Home
       </Link>
     </main>
   );

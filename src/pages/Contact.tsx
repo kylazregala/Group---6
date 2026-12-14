@@ -12,7 +12,7 @@ function Contact() {
           marginBottom: "24px",
         }}
       >
-        <span className="eyebrow">CONTACT US</span>
+        <span className="hero-label">CONTACT US</span>
         <h1 style={{ marginTop: "8px", marginBottom: "12px" }}>
           Contact KaonTa
         </h1>
@@ -76,7 +76,7 @@ function Contact() {
       </div>
 
       <Link to="/" className="primary-btn">
-        ← Back to Dashboard
+        ← Back to Home
       </Link>
     </main>
   );
