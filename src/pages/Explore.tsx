@@ -1,76 +1,41 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FoodEntryCard from "../components/FoodEntryCard";
-
-const sampleFoods = [
-  {
-    id: 1,
-    food_name: "Chicken Rice Meal",
-    price: 65,
-    food_category: "Fried",
-    address_description: "Near the school canteen",
-    image_url:
-      "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800",
-    username: "Juan",
-    trial_count: 12,
-    has_tried: false,
-  },
-  {
-    id: 2,
-    food_name: "Banana Cue",
-    price: 15,
-    food_category: "Fried",
-    address_description: "Beside the basketball court",
-    image_url:
-      "https://images.unsplash.com/photo-1603833665858-e61d17a86224?w=800",
-    username: "Maria",
-    trial_count: 8,
-    has_tried: false,
-  },
-  {
-    id: 3,
-    food_name: "Pork Sinigang",
-    price: 75,
-    food_category: "Soup",
-    address_description: "Near the main campus gate",
-    image_url:
-      "https://images.unsplash.com/photo-1547592180-85f173990554?w=800",
-    username: "Mark",
-    trial_count: 15,
-    has_tried: false,
-  },
-  {
-    id: 4,
-    food_name: "Boiled Egg",
-    price: 12,
-    food_category: "Boiled",
-    address_description: "Across the school library",
-    image_url:
-      "https://images.unsplash.com/photo-1518569656558-1f25e69d93d7?w=800",
-    username: "Ana",
-    trial_count: 5,
-    has_tried: false,
-  },
-  {
-    id: 5,
-    food_name: "Chicken Tinola",
-    price: 60,
-    food_category: "Stew",
-    address_description: "Near the sari-sari store",
-    image_url:
-      "https://images.unsplash.com/photo-1547592180-85f173990554?w=800",
-    username: "Pedro",
-    trial_count: 10,
-    has_tried: false,
-  },
-];
+import { getFoodEntries } from "../services/foodEntryService";
+import type { FoodEntry } from "../types";
 
 function Explore() {
-  const [foods, setFoods] = useState(sampleFoods);
+  const [foods, setFoods] = useState<FoodEntry[]>([]);
   const [search, setSearch] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
   const [category, setCategory] = useState("All Categories");
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch food entries from Supabase
+  useEffect(() => {
+    async function fetchFoods() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getFoodEntries();
+        setFoods(data);
+
+      } catch (err) {
+        console.error("Error fetching food entries:", err);
+        setError("Unable to load food entries.");
+
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchFoods();
+  }, []);
+
+  // Search and filter food entries
   const filteredFoods = useMemo(() => {
     return foods.filter((food) => {
       const matchesSearch = food.food_name
@@ -92,18 +57,9 @@ function Explore() {
     });
   }, [foods, search, maxBudget, category]);
 
+  // Temporary handler until confirmation is connected to Supabase
   const handleConfirm = (id: number) => {
-    setFoods((previousFoods) =>
-      previousFoods.map((food) =>
-        food.id === id && !food.has_tried
-          ? {
-              ...food,
-              has_tried: true,
-              trial_count: food.trial_count + 1,
-            }
-          : food
-      )
-    );
+    console.log("Food entry selected for confirmation:", id);
   };
 
   const clearFilters = () => {
@@ -191,12 +147,20 @@ function Explore() {
             <p>Explore food shared by fellow students.</p>
           </div>
 
-          <span className="food-results">
-            {filteredFoods.length} results
-          </span>
+          {!loading && !error && (
+            <span className="food-results">
+              {filteredFoods.length} results
+            </span>
+          )}
         </div>
 
-        {filteredFoods.length > 0 ? (
+        {loading ? (
+          <p>Loading food entries...</p>
+        ) : error ? (
+          <div className="browse-empty-state">
+            <h3>{error}</h3>
+          </div>
+        ) : filteredFoods.length > 0 ? (
           <div className="food-grid">
             {filteredFoods.map((food) => (
               <FoodEntryCard

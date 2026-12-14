@@ -34,23 +34,29 @@ export async function addFoodEntry(entry: FoodEntryFormData): Promise<void> {
 
 
 export async function getFoodEntries(): Promise<FoodEntry[]> {
-    // 1. Get the currently authenticated user
-    const { data: { user }, error: userError } =
-        await supabase.auth.getUser();
 
-    if (userError) throw userError;
-    if (!user) throw new Error("You must be logged in.");
+    // 1. Get the current session, if any
+    const { data: { session }, error: sessionError } =
+        await supabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const user = session?.user ?? null;
 
     // 2. Determine the user's role
-    const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single();
+    let isAdmin = false;
 
-    if (profileError) throw profileError;
+    if (user) {
+        const { data: profile, error: profileError } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", user.id)
+            .single();
 
-    const isAdmin = profile.role === "admin";
+        if (profileError) throw profileError;
+
+        isAdmin = profile.role === "admin";
+    }
 
     // 3. Retrieve food entries
     let query = supabase
@@ -58,7 +64,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
         .select("*")
         .order("id");
 
-    // Students only see approved entries
+    // Guests and students only see approved entries
     if (!isAdmin) {
         query = query.eq("status", "approved");
     }
@@ -72,23 +78,38 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
     const userIds = [...new Set(entries.map(entry => entry.user_id))];
 
     const { data: profiles, error: profilesError } = await supabase
-        .from("profiles")
+        .from("food_entry_submitters")
         .select("id, username")
         .in("id", userIds);
 
     if (profilesError) throw profilesError;
 
-    // 5. Retrieve student trial records
+    // 5. Retrieve trial counts
     const entryIds = entries.map(entry => entry.id);
 
     const { data: trials, error: trialsError } = await supabase
-        .from("food_trials")
-        .select("food_entry_id, user_id")
+        .from("food_entry_trial_counts")
+        .select("food_entry_id, trial_count")
         .in("food_entry_id", entryIds);
 
     if (trialsError) throw trialsError;
 
-    // 6. Combine the retrieved information
+    // 6. Retrieve the current user's trial records
+    let userTrials: { food_entry_id: number }[] = [];
+
+    if (user) {
+        const { data, error: userTrialsError } = await supabase
+            .from("food_trials")
+            .select("food_entry_id")
+            .eq("user_id", user.id)
+            .in("food_entry_id", entryIds);
+
+        if (userTrialsError) throw userTrialsError;
+
+        userTrials = data ?? [];
+    }
+
+    // 7. Combine the retrieved information
     const result: FoodEntry[] = await Promise.all(
         entries.map(async (entry) => {
 
@@ -96,11 +117,11 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
                 profile => profile.id === entry.user_id
             );
 
-            const entryTrials = trials.filter(
+            const entryTrial = trials.find(
                 trial => trial.food_entry_id === entry.id
             );
 
-            // Generate signed image URL
+            // Generate a signed image URL
             let imageUrl: string | null = null;
 
             if (entry.image_path) {
@@ -117,9 +138,11 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
             return {
                 ...entry,
                 username: submitter?.username ?? "Unknown Student",
+                trial_count: entryTrial?.trial_count ?? 0,
                 image_url: imageUrl,
-                trial_count: entryTrials.length,
-                has_tried: entryTrials.some(trial => trial.user_id === user.id)
+                has_tried: userTrials.some(
+                    trial => trial.food_entry_id === entry.id
+                )
             };
         })
     );

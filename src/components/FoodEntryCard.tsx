@@ -1,36 +1,25 @@
 
-type BrowseFoodEntry = {
-  id: number;
-  food_name: string;
-  price: number;
-  food_category: string;
-  address_description: string;
-  image_url: string;
-  username: string;
-  trial_count: number;
-  has_tried: boolean;
-};
-
-type FoodEntryCardProps = {
-  food_entry: BrowseFoodEntry;
-  variant: "browse";
-  onConfirm: (id: number) => void;
-};
+import type { FoodEntryCardProps } from "../types";
 
 function FoodEntryCard({
   food_entry,
   variant,
   onConfirm,
-}: FoodEntryCardProps) {
+}: FoodEntryCardProps & {
+  onConfirm: (id: number) => void;
+}) {
   if (variant !== "browse") return null;
 
   return (
     <article className="food-card">
       <div className="food-card-image">
-        <img
-          src={food_entry.image_url}
-          alt={food_entry.food_name}
-        />
+        {food_entry.image_url && (
+          <img
+            src={food_entry.image_url}
+            alt={food_entry.food_name}
+          />
+        )}
+
         <span className="food-card-category">
           {food_entry.food_category}
         </span>
@@ -39,6 +28,7 @@ function FoodEntryCard({
       <div className="food-card-content">
         <div className="food-card-heading">
           <h3>{food_entry.food_name}</h3>
+
           <span className="food-card-price">
             ₱{food_entry.price.toFixed(2)}
           </span>
