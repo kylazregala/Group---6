@@ -63,6 +63,7 @@ function Login() {
             value={formData.email}
             onChange={handleChange}
             autoComplete="email"
+            disabled={loading}
             required
           />
 
@@ -82,6 +83,7 @@ function Login() {
               value={formData.password}
               onChange={handleChange}
               autoComplete="current-password"
+              disabled={loading}
               style={{ paddingRight: "46px" }}
               required
             />
