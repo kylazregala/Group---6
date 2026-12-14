@@ -33,6 +33,10 @@ function FoodEntryCard({
             </span>
           </div>
 
+          <p className="food-card-submitter">
+            <strong>{food_entry.location_category}</strong>
+          </p>
+
           <p className="food-card-address">
             <span>📍</span> {food_entry.address_description}
           </p>
