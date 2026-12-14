@@ -3,8 +3,10 @@ export type UserRole = 'student' | 'admin';
 
 export type FoodEntryStatus = 'pending' | 'approved' | 'rejected';
 
+export const FOOD_CATEGORIES: FoodCategory[] = ['Stew', 'Soup', 'Fried', 'Boiled', 'Steamed'];
 export type FoodCategory = 'Stew' | 'Soup' | 'Fried' | 'Boiled' | 'Steamed';
 
+export const LOCATION_CATEGORIES: LocationCategory[] = ['Inside Campus', 'Outside Campus'];
 export type LocationCategory = 'Inside Campus' | 'Outside Campus';
 
 export type FoodEntryCardVariant = 'favorite' | 'browse' | 'manage' | 'moderate';
