@@ -17,9 +17,9 @@ function About() {
           About KaonTa
         </h1>
         <p style={{ lineHeight: 1.65, maxWidth: "760px" }}>
-          KaonTa is a student food discovery platform for CTU Danao Campus. It
-          helps students find affordable meals, nearby carenderias, and trusted
-          recommendations without spending too much time or allowance.
+          KaonTa is a student food discovery platform designed for CTU Danao
+          Campus. It helps students find affordable meals, nearby eateries, and
+          trusted recommendations without overspending their daily allowance.
         </p>
       </div>
 
@@ -41,7 +41,7 @@ function About() {
         >
           <h3 style={{ marginBottom: "8px" }}>Student Budget Focus</h3>
           <p style={{ fontSize: "14px", lineHeight: 1.55 }}>
-            Gidisenyo para sa mga estudyante nga nangita og barato pero busog nga pagkaon.
+            Built for students looking for budget-friendly and filling meals between classes.
           </p>
         </div>
 
@@ -55,7 +55,7 @@ function About() {
         >
           <h3 style={{ marginBottom: "8px" }}>Campus & Nearby Spots</h3>
           <p style={{ fontSize: "14px", lineHeight: 1.55 }}>
-            Nag-highlight sa mga kan-anan sulod ug duol sa CTU Danao Campus.
+            Highlights food spots inside and around CTU Danao Campus for quick discovery.
           </p>
         </div>
 
@@ -69,7 +69,7 @@ function About() {
         >
           <h3 style={{ marginBottom: "8px" }}>Community Driven</h3>
           <p style={{ fontSize: "14px", lineHeight: 1.55 }}>
-            Gikan sa mga estudyante para sa mga estudyante aron mas sayon mangita og kaonan.
+            Created by students for students to make finding great food simple and reliable.
           </p>
         </div>
       </div>

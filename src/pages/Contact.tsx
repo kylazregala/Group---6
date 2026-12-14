@@ -17,8 +17,8 @@ function Contact() {
           Contact KaonTa
         </h1>
         <p style={{ lineHeight: 1.65, maxWidth: "760px" }}>
-          Naa kay pangutana, suggestion, o concern sa food entries? Makita diri
-          ang mga contact details sa team.
+          Have questions, suggestions, or concerns about food entries? Find our
+          contact details below and reach out to the KaonTa team.
         </p>
       </div>
 
@@ -70,7 +70,7 @@ function Contact() {
         >
           <h3 style={{ marginBottom: "8px" }}>Account Access</h3>
           <p style={{ fontSize: "14px", lineHeight: 1.55 }}>
-            Mag-register o mag-login para maka-submit ug maka-manage og food entries.
+            Register or log in to submit and manage food entries around campus.
           </p>
         </div>
       </div>
