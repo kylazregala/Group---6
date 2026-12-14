@@ -46,9 +46,6 @@ function AddFoodEntry() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Optional food trial confirmation
-  const [hasTried, setHasTried] = useState(false);
-
   // Submission state
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -193,7 +190,6 @@ function AddFoodEntry() {
     setLocationCategory("");
     setAddress("");
     setImage(null);
-    setHasTried(false);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -247,8 +243,8 @@ function AddFoodEntry() {
     try {
       setIsSubmitting(true);
 
-      // Save food entry and optional food trial
-      await addFoodEntry(formData, hasTried);
+      // Submit food entry for administrative review
+      await addFoodEntry(formData);
 
       setMessage(
         "Food entry successfully submitted for administrative review!"
@@ -259,10 +255,7 @@ function AddFoodEntry() {
       // Reset form after successful submission
       resetForm();
 
-      console.log("Food entry successfully submitted.", {
-        hasTried,
-      });
-
+      console.log("Food entry successfully submitted.");
     } catch (error) {
       console.error("Food entry submission error:", error);
 
@@ -273,7 +266,6 @@ function AddFoodEntry() {
       );
 
       setMessageType("error");
-
     } finally {
       setIsSubmitting(false);
     }
@@ -483,26 +475,15 @@ function AddFoodEntry() {
           )}
         </div>
 
-        {/* I've Tried This Food */}
+        {/* Food Trial Information */}
         <div className="form-group full-width tried-checkbox">
-          <label htmlFor="hasTried" className="checkbox-label">
-            <input
-              type="checkbox"
-              id="hasTried"
-              checked={hasTried}
-              onChange={(event) => setHasTried(event.target.checked)}
-              disabled={isSubmitting}
-            />
-
-            <span>I've Tried This Food</span>
-          </label>
-
-          <p className="tried-description">
-            Confirm if you've personally tasted this food.
+          <p>
+            <strong>Food Trial Confirmation</strong>
           </p>
 
-          <p className="tried-checkbox-note">
-            ⓘ Your confirmation will be recorded if you check this box.
+          <p className="tried-description">
+            You can confirm that you've personally tried this food
+            after your food entry has been approved by an administrator.
           </p>
         </div>
 
