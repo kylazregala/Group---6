@@ -19,7 +19,6 @@ export type Profile = {
     id: string;
     username: string;
     email: string;
-    password: string;
     role: UserRole;
     created_at: string;
 };
