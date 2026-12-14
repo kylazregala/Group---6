@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import FoodEntryCard from "../components/FoodEntryCard";
 import { getFoodEntries } from "../services/foodEntryService";
 import { addFoodTrial } from "../services/foodTrialService";
 import { removeFoodTrial } from "../services/foodTrialService";
+import { isUserAuthenticated } from "../services/authService";
 import type { FoodEntry } from "../types";
 import { FOOD_CATEGORIES } from "../types";
 import { LOCATION_CATEGORIES } from "../types";
 
 function Explore() {
+  const navigate = useNavigate();
   const [foods, setFoods] = useState<FoodEntry[]>([]);
   const [search, setSearch] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
@@ -40,13 +43,19 @@ function Explore() {
   }, []);
 
   // Confirm that the current student has tried a food entry
-
   const handleConfirm = async (id: number) => {
-    const food = foods.find((item) => item.id === id);
-
-    if (!food) return;
-
     try {
+      const isAuthenticated = await isUserAuthenticated();
+
+      if (!isAuthenticated) {
+        navigate("/register");
+        return;
+      }
+
+      const food = foods.find((item) => item.id === id);
+
+      if (!food) return;
+
       if (food.has_tried) {
         await removeFoodTrial({
           user_id: "",
