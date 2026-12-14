@@ -1,3 +1,4 @@
+
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
@@ -12,6 +13,7 @@ function Register() {
     email: "",
     password: "",
   });
+
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -20,19 +22,28 @@ function Register() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const handleChange = (field: keyof RegistrationFormData, value: string) => {
+  const handleChange = (
+    field: keyof RegistrationFormData,
+    value: string
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     setErrorMsg(null);
     setSuccessMsg(null);
 
     const trimmedUsername = formData.username.trim();
     const trimmedEmail = formData.email.trim();
 
-    if (!trimmedUsername || !trimmedEmail || !formData.password || !confirmPassword) {
+    if (
+      !trimmedUsername ||
+      !trimmedEmail ||
+      !formData.password ||
+      !confirmPassword
+    ) {
       setErrorMsg("Please fill in all required fields.");
       return;
     }
@@ -52,58 +63,96 @@ function Register() {
     try {
       const defaultRole: UserRole = "student";
 
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: trimmedEmail,
-        password: formData.password,
-        options: {
-          data: {
-            username: trimmedUsername,
-            role: defaultRole,
+      // Create the Supabase authentication account.
+      const { data: authData, error: authError } =
+        await supabase.auth.signUp({
+          email: trimmedEmail,
+          password: formData.password,
+          options: {
+            data: {
+              username: trimmedUsername,
+              role: defaultRole,
+            },
           },
-        },
-      });
+        });
 
       if (authError) {
         setErrorMsg(authError.message);
-        setLoading(false);
         return;
       }
 
       if (!authData.user) {
         setErrorMsg("Registration failed. Please try again.");
-        setLoading(false);
         return;
       }
 
-      const { data: existingProfile } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("id", authData.user.id)
-        .maybeSingle();
+      // Check whether the profile already exists.
+      const { data: existingProfile, error: profileCheckError } =
+        await supabase
+          .from("profiles")
+          .select("id")
+          .eq("id", authData.user.id)
+          .maybeSingle();
 
+      if (profileCheckError) {
+        setErrorMsg(
+          `Account created, but profile verification failed: ${profileCheckError.message}`
+        );
+        return;
+      }
+
+      // Create the profile if it does not exist.
       if (!existingProfile) {
-        const { error: profileError } = await supabase.from("profiles").insert({
-          id: authData.user.id,
-          username: trimmedUsername,
-          email: trimmedEmail,
-          role: defaultRole,
-        });
+        const { error: profileError } = await supabase
+          .from("profiles")
+          .insert({
+            id: authData.user.id,
+            username: trimmedUsername,
+            email: trimmedEmail,
+            role: defaultRole,
+          });
 
         if (profileError) {
-          setErrorMsg(`Account created, but profile setup failed: ${profileError.message}`);
-          setLoading(false);
+          setErrorMsg(
+            `Account created, but profile setup failed: ${profileError.message}`
+          );
           return;
         }
       }
 
-      setSuccessMsg("Account created successfully! Redirecting to login...");
-      setFormData({ username: "", email: "", password: "" });
+      // Sign out the newly registered user.
+      // This ensures they must manually log in.
+      if (authData.session) {
+        const { error: signOutError } =
+          await supabase.auth.signOut();
+
+        if (signOutError) {
+          setErrorMsg(
+            `Account created, but sign-out failed: ${signOutError.message}`
+          );
+          return;
+        }
+      }
+
+      setSuccessMsg(
+        "Registration successful! Redirecting to login..."
+      );
+
+      setFormData({
+        username: "",
+        email: "",
+        password: "",
+      });
+
       setConfirmPassword("");
 
+      // Allow the success message to appear before redirecting.
       setTimeout(() => {
-        navigate("/login");
-      }, 1500);
-    } catch {
+        navigate("/login", { replace: true });
+      }, 1000);
+
+    } catch (error) {
+      console.error("Registration error:", error);
       setErrorMsg("An unexpected error occurred. Please try again.");
     } finally {
       setLoading(false);
@@ -114,6 +163,7 @@ function Register() {
     <main className="auth-container">
       <div className="auth-card">
         <span className="eyebrow">JOIN KAONTA</span>
+
         <h1>Create an Account</h1>
         <p>Start discovering affordable food around CTU Danao.</p>
 
@@ -158,7 +208,9 @@ function Register() {
             type="text"
             placeholder="Enter your username"
             value={formData.username}
-            onChange={(e) => handleChange("username", e.target.value)}
+            onChange={(e) =>
+              handleChange("username", e.target.value)
+            }
             disabled={loading}
             required
           />
@@ -169,19 +221,29 @@ function Register() {
             type="email"
             placeholder="Enter your email"
             value={formData.email}
-            onChange={(e) => handleChange("email", e.target.value)}
+            onChange={(e) =>
+              handleChange("email", e.target.value)
+            }
             disabled={loading}
             required
           />
 
           <label htmlFor="password">Password</label>
-          <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+          <div
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
             <input
               id="password"
               type={showPassword ? "text" : "password"}
               placeholder="Create a password"
               value={formData.password}
-              onChange={(e) => handleChange("password", e.target.value)}
+              onChange={(e) =>
+                handleChange("password", e.target.value)
+              }
               disabled={loading}
               style={{ paddingRight: "46px" }}
               required
@@ -189,31 +251,44 @@ function Register() {
 
             <PasswordVisibilityToggle
               isVisible={showPassword}
-              onToggle={() => setShowPassword((prev) => !prev)}
+              onToggle={() =>
+                setShowPassword((prev) => !prev)
+              }
               disabled={loading}
             />
-
           </div>
 
-          <label htmlFor="confirmPassword">Confirm Password</label>
-          <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+          <label htmlFor="confirmPassword">
+            Confirm Password
+          </label>
+
+          <div
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
             <input
               id="confirmPassword"
               type={showConfirmPassword ? "text" : "password"}
               placeholder="Confirm your password"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) =>
+                setConfirmPassword(e.target.value)
+              }
               disabled={loading}
               style={{ paddingRight: "46px" }}
               required
             />
 
             <PasswordVisibilityToggle
-                isVisible={showConfirmPassword}
-                onToggle={() => setShowConfirmPassword((prev) => !prev)}
-                disabled={loading}
+              isVisible={showConfirmPassword}
+              onToggle={() =>
+                setShowConfirmPassword((prev) => !prev)
+              }
+              disabled={loading}
             />
-
           </div>
 
           <button
