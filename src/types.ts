@@ -39,6 +39,7 @@ export type FoodEntry = {
     food_name: string
     food_category: FoodCategory
     location_category: LocationCategory
+    price: number
     address_description: string
     image_path: string | null
     status: FoodEntryStatus
