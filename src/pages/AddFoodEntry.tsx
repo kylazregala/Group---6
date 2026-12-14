@@ -20,7 +20,7 @@ import {
 
 import { addFoodEntry } from "../services/foodEntryService";
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const compressionOptions = {
   maxSizeMB: 1,
@@ -49,13 +49,19 @@ function AddFoodEntry() {
   // Submission state
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Feedback states
+  // Notification states
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<
     "success" | "error" | ""
   >("");
 
-  // Create and clean up image preview URL
+  // Clear notification
+  const clearNotification = () => {
+    setMessage("");
+    setMessageType("");
+  };
+
+  // Image preview
   useEffect(() => {
     if (!image) {
       setImagePreview(null);
@@ -70,10 +76,9 @@ function AddFoodEntry() {
     };
   }, [image]);
 
-  // Validate, compress, and convert image to WebP
+  // Validate and compress image
   const validateAndSetImage = async (selectedFile: File) => {
-    setMessage("");
-    setMessageType("");
+    clearNotification();
 
     if (!selectedFile.type.startsWith("image/")) {
       setMessage("Please select a valid image file.");
@@ -133,7 +138,9 @@ function AddFoodEntry() {
   };
 
   // Image selection
-  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
     const selectedFile = event.target.files?.[0];
 
     if (selectedFile) {
@@ -141,18 +148,17 @@ function AddFoodEntry() {
     }
   };
 
-  // Remove selected image
+  // Remove image
   const handleRemoveImage = () => {
     setImage(null);
-    setMessage("");
-    setMessageType("");
+    clearNotification();
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
 
-  // Drag-and-drop handlers
+  // Drag and drop
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setIsDragging(true);
@@ -182,7 +188,7 @@ function AddFoodEntry() {
     }
   };
 
-  // Reset form after successful submission
+  // Reset form
   const resetForm = () => {
     setFoodName("");
     setPrice("");
@@ -196,20 +202,19 @@ function AddFoodEntry() {
     }
   };
 
-  // Form submission
+  // Submit food entry
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
 
-    setMessage("");
-    setMessageType("");
+    clearNotification();
 
     if (isCompressing || isSubmitting) {
       return;
     }
 
-    // Validate required fields
+    // Required field validation
     if (
       !foodName.trim() ||
       !price ||
@@ -230,7 +235,6 @@ function AddFoodEntry() {
       return;
     }
 
-    // Prepare form data
     const formData: FoodEntryFormData = {
       food_name: foodName.trim(),
       price: numericPrice,
@@ -243,17 +247,16 @@ function AddFoodEntry() {
     try {
       setIsSubmitting(true);
 
-      // Submit food entry for administrative review
       await addFoodEntry(formData);
 
+      // Reset form
+      resetForm();
+
+      // Show success notification at the top
       setMessage(
         "Food entry successfully submitted for administrative review!"
       );
-
       setMessageType("success");
-
-      // Reset form after successful submission
-      resetForm();
 
       console.log("Food entry successfully submitted.");
     } catch (error) {
@@ -273,7 +276,36 @@ function AddFoodEntry() {
 
   return (
     <main className="page-container add-food-page">
-      {/* Page Heading */}
+
+      {/* TOP POPUP NOTIFICATION */}
+      {message && (
+        <div
+          className={`form-feedback top-notification ${
+            messageType === "success" ? "success" : "error"
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="notification-icon">
+            {messageType === "success" ? "✓" : "!"}
+          </span>
+
+          <span className="notification-message">
+            {message}
+          </span>
+
+          <button
+            type="button"
+            className="notification-close"
+            onClick={clearNotification}
+            aria-label="Close notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {/* PAGE HEADING */}
       <div className="add-food-heading">
         <p className="eyebrow">SHARE SOMETHING DELICIOUS</p>
 
@@ -285,13 +317,14 @@ function AddFoodEntry() {
         </p>
       </div>
 
-      {/* Food Entry Form */}
+      {/* FOOD ENTRY FORM */}
       <form
         className="food-entry-form"
         onSubmit={handleSubmit}
         noValidate
       >
-        {/* Food Name */}
+
+        {/* FOOD NAME */}
         <div className="form-group">
           <label htmlFor="foodName">
             Food Name <span>*</span>
@@ -309,7 +342,7 @@ function AddFoodEntry() {
           />
         </div>
 
-        {/* Cost */}
+        {/* PRICE */}
         <div className="form-group">
           <label htmlFor="price">
             Cost (₱) <span>*</span>
@@ -328,7 +361,7 @@ function AddFoodEntry() {
           />
         </div>
 
-        {/* Food Category */}
+        {/* FOOD CATEGORY */}
         <div className="form-group">
           <label htmlFor="category">
             Food Category <span>*</span>
@@ -353,7 +386,7 @@ function AddFoodEntry() {
           </select>
         </div>
 
-        {/* Location Category */}
+        {/* LOCATION CATEGORY */}
         <div className="form-group">
           <label htmlFor="locationCategory">
             Location Category <span>*</span>
@@ -380,7 +413,7 @@ function AddFoodEntry() {
           </select>
         </div>
 
-        {/* Descriptive Address */}
+        {/* ADDRESS */}
         <div className="form-group full-width">
           <label htmlFor="address">
             Descriptive Address <span>*</span>
@@ -399,11 +432,10 @@ function AddFoodEntry() {
 
           <small>
             Use recognizable landmarks or nearby reference points.
-            Avoid exact residential addresses or full business names.
           </small>
         </div>
 
-        {/* Food Image */}
+        {/* FOOD IMAGE */}
         <div className="form-group full-width">
           <label htmlFor="foodImage">
             Food Image <small>(Optional)</small>
@@ -447,7 +479,7 @@ function AddFoodEntry() {
             )}
           </div>
 
-          {/* Image Preview */}
+          {/* IMAGE PREVIEW */}
           {image && imagePreview && (
             <div className="image-preview">
               <img
@@ -475,7 +507,7 @@ function AddFoodEntry() {
           )}
         </div>
 
-        {/* Food Trial Information */}
+        {/* FOOD TRIAL INFORMATION */}
         <div className="form-group full-width tried-checkbox">
           <p>
             <strong>Food Trial Confirmation</strong>
@@ -487,7 +519,7 @@ function AddFoodEntry() {
           </p>
         </div>
 
-        {/* Review Notice */}
+        {/* ADMIN REVIEW NOTICE */}
         <div className="form-note full-width">
           <strong>Before submitting:</strong>
 
@@ -498,20 +530,7 @@ function AddFoodEntry() {
           </p>
         </div>
 
-        {/* Feedback Message */}
-        {message && (
-          <div
-            className={`form-feedback ${
-              messageType === "success" ? "success" : "error"
-            }`}
-            role="status"
-            aria-live="polite"
-          >
-            {message}
-          </div>
-        )}
-
-        {/* Submit Button */}
+        {/* SUBMIT BUTTON */}
         <button
           type="submit"
           className="primary-button submit-food-btn full-width"
@@ -523,6 +542,7 @@ function AddFoodEntry() {
               ? "Processing Image..."
               : "Add Entry for Review"}
         </button>
+
       </form>
     </main>
   );

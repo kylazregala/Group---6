@@ -266,3 +266,102 @@
     height: 180px;
   }
 }
+
+
+/* =========================================
+   TOP POPUP NOTIFICATION
+   ========================================= */
+
+.add-food-page .top-notification {
+  position: fixed !important;
+
+  top: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  width: min(90%, 500px);
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 15px 20px;
+  border-radius: 10px;
+
+  z-index: 99999;
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+
+  animation: notificationSlideDown 0.3s ease-out;
+}
+
+/* Success notification */
+.add-food-page .top-notification.success {
+  background: #eaf7ee;
+  color: #16743b;
+  border: 1px solid #bce5c8;
+}
+
+/* Error notification */
+.add-food-page .top-notification.error {
+  background: #fff0ee;
+  color: #c52e20;
+  border: 1px solid #ffc7c0;
+}
+
+/* Notification icon */
+.notification-icon {
+  font-size: 20px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+/* Notification message */
+.notification-message {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Close button */
+.notification-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.notification-close:hover {
+  opacity: 0.65;
+}
+
+/* Slide-down animation */
+@keyframes notificationSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+  .add-food-page .top-notification {
+    top: 80px;
+    width: calc(100% - 30px);
+    padding: 12px 15px;
+  }
+
+  .notification-message {
+    font-size: 13px;
+  }
+}
