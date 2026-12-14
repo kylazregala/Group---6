@@ -30,7 +30,10 @@ const compressionOptions = {
 };
 
 function AddFoodEntry() {
-  // Form states
+  // =====================================
+  // FORM STATES
+  // =====================================
+
   const [foodName, setFoodName] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState<FoodCategory | "">("");
@@ -38,7 +41,10 @@ function AddFoodEntry() {
     useState<LocationCategory | "">("");
   const [address, setAddress] = useState("");
 
-  // Image states
+  // =====================================
+  // IMAGE STATES
+  // =====================================
+
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -46,22 +52,45 @@ function AddFoodEntry() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Submission state
+  // =====================================
+  // SUBMISSION STATES
+  // =====================================
+
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Notification states
+  // =====================================
+  // NOTIFICATION STATES
+  // =====================================
+
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<
     "success" | "error" | ""
   >("");
 
-  // Clear notification
+  // =====================================
+  // CLEAR NOTIFICATION
+  // =====================================
+
   const clearNotification = () => {
     setMessage("");
     setMessageType("");
   };
 
-  // Image preview
+  // =====================================
+  // SCROLL TO TOP
+  // =====================================
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  // =====================================
+  // IMAGE PREVIEW
+  // =====================================
+
   useEffect(() => {
     if (!image) {
       setImagePreview(null);
@@ -69,6 +98,7 @@ function AddFoodEntry() {
     }
 
     const previewURL = URL.createObjectURL(image);
+
     setImagePreview(previewURL);
 
     return () => {
@@ -76,13 +106,17 @@ function AddFoodEntry() {
     };
   }, [image]);
 
-  // Validate and compress image
+  // =====================================
+  // VALIDATE AND COMPRESS IMAGE
+  // =====================================
+
   const validateAndSetImage = async (selectedFile: File) => {
     clearNotification();
 
     if (!selectedFile.type.startsWith("image/")) {
       setMessage("Please select a valid image file.");
       setMessageType("error");
+      scrollToTop();
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -94,6 +128,7 @@ function AddFoodEntry() {
     if (selectedFile.size > MAX_IMAGE_SIZE) {
       setMessage("Image size must not exceed 5MB.");
       setMessageType("error");
+      scrollToTop();
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -121,13 +156,18 @@ function AddFoodEntry() {
 
       setImage(webpFile);
 
-      setMessage("Image successfully compressed and converted to WebP.");
+      setMessage(
+        "Image successfully compressed and converted to WebP."
+      );
       setMessageType("success");
     } catch (error) {
       console.error("Image compression error:", error);
 
-      setMessage("Unable to process this image. Please try another image.");
+      setMessage(
+        "Unable to process this image. Please try another image."
+      );
       setMessageType("error");
+      scrollToTop();
     } finally {
       setIsCompressing(false);
 
@@ -137,7 +177,10 @@ function AddFoodEntry() {
     }
   };
 
-  // Image selection
+  // =====================================
+  // IMAGE SELECTION
+  // =====================================
+
   const handleImageChange = (
     event: ChangeEvent<HTMLInputElement>
   ) => {
@@ -148,7 +191,10 @@ function AddFoodEntry() {
     }
   };
 
-  // Remove image
+  // =====================================
+  // REMOVE IMAGE
+  // =====================================
+
   const handleRemoveImage = () => {
     setImage(null);
     clearNotification();
@@ -158,7 +204,10 @@ function AddFoodEntry() {
     }
   };
 
-  // Drag and drop
+  // =====================================
+  // DRAG AND DROP
+  // =====================================
+
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setIsDragging(true);
@@ -188,7 +237,10 @@ function AddFoodEntry() {
     }
   };
 
-  // Reset form
+  // =====================================
+  // RESET FORM
+  // =====================================
+
   const resetForm = () => {
     setFoodName("");
     setPrice("");
@@ -202,7 +254,10 @@ function AddFoodEntry() {
     }
   };
 
-  // Submit food entry
+  // =====================================
+  // SUBMIT FOOD ENTRY
+  // =====================================
+
   const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
@@ -214,7 +269,7 @@ function AddFoodEntry() {
       return;
     }
 
-    // Required field validation
+    // Validate required fields
     if (
       !foodName.trim() ||
       !price ||
@@ -224,17 +279,21 @@ function AddFoodEntry() {
     ) {
       setMessage("Please complete all required fields.");
       setMessageType("error");
+      scrollToTop();
       return;
     }
 
+    // Validate price
     const numericPrice = Number(price);
 
     if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
       setMessage("Please enter a valid cost greater than zero.");
       setMessageType("error");
+      scrollToTop();
       return;
     }
 
+    // Prepare food entry data
     const formData: FoodEntryFormData = {
       food_name: foodName.trim(),
       price: numericPrice,
@@ -247,21 +306,27 @@ function AddFoodEntry() {
     try {
       setIsSubmitting(true);
 
+      // Submit to Supabase
       await addFoodEntry(formData);
 
       // Reset form
       resetForm();
 
-      // Show success notification at the top
+      // Display success notification
       setMessage(
         "Food entry successfully submitted for administrative review!"
       );
+
       setMessageType("success");
+
+      // Automatically scroll to the top
+      scrollToTop();
 
       console.log("Food entry successfully submitted.");
     } catch (error) {
       console.error("Food entry submission error:", error);
 
+      // Display error notification
       setMessage(
         error instanceof Error
           ? error.message
@@ -269,10 +334,17 @@ function AddFoodEntry() {
       );
 
       setMessageType("error");
+
+      // Automatically scroll to the top
+      scrollToTop();
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  // =====================================
+  // COMPONENT UI
+  // =====================================
 
   return (
     <main className="page-container add-food-page">

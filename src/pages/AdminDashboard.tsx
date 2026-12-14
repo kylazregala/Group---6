@@ -1,20 +1,8 @@
+import { useEffect, useState } from "react";
+import type { FoodEntry } from "../types";
+import { getFoodEntries } from "../services/foodEntryService";
 
-import React, { useEffect, useState } from "react";
-import "./AdminDashboard.css";
-
-interface FoodEntry {
-  id: number;
-  name: string;
-  category: string;
-  cost: number;
-  status: "pending" | "approved" | "rejected";
-  submittedAt: string;
-  approvedAt?: string;
-}
-
-const API_URL = import.meta.env.VITE_API_URL;
-
-const AdminDashboard: React.FC = () => {
+function AdminDashboard() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,26 +13,10 @@ const AdminDashboard: React.FC = () => {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/food-entries`, {
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        });
-
-        if (!response.ok) {
-          throw new Error("Failed to load food entries.");
-        }
-
-        const data = await response.json();
-
-        setEntries(Array.isArray(data) ? data : data.entries);
+        const data = await getFoodEntries();
+        setEntries(data);
       } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong."
-        );
+        setError(err instanceof Error ? err.message : "Something went wrong.");
       } finally {
         setLoading(false);
       }
@@ -53,17 +25,14 @@ const AdminDashboard: React.FC = () => {
     fetchEntries();
   }, []);
 
-  const pendingEntries = entries.filter(
-    (entry) => entry.status === "pending"
-  );
+  const pendingEntries = entries.filter((entry) => entry.status === "pending");
 
   const approvedEntries = entries.filter(
-    (entry) => entry.status === "approved"
+    (entry) => entry.status === "approved",
   );
 
   return (
     <div className="admin-container">
-
       <aside className="admin-sidebar">
         <h2>KaonTa</h2>
         <p className="sidebar-label">ADMIN PANEL</p>
@@ -72,46 +41,34 @@ const AdminDashboard: React.FC = () => {
           <a href="#dashboard" className="active">
             Dashboard
           </a>
-          <a href="#moderation">
-            Approve Entries
-          </a>
-          <a href="#approved">
-            Approved Entries
-          </a>
+          <a href="#moderation">Approve Entries</a>
+          <a href="#approved">Approved Entries</a>
         </nav>
 
-        <a href="/" className="logout-link">Logout</a>
+        <a href="/" className="logout-link">
+          Logout
+        </a>
       </aside>
 
       <main className="admin-main" id="dashboard">
-
         <header className="admin-header">
           <div>
             <h1>Admin Dashboard</h1>
             <p>Manage and monitor food submissions.</p>
           </div>
 
-          <span className="admin-badge">
-            Administrator
-          </span>
+          <span className="admin-badge">Administrator</span>
         </header>
 
-        {loading && (
-          <p className="info-message">
-            Loading dashboard data...
-          </p>
-        )}
+        {loading && <p className="info-message">Loading dashboard data...</p>}
 
-        {error && (
-          <p className="error-message">{error}</p>
-        )}
+        {error && <p className="error-message">{error}</p>}
 
         {!loading && !error && (
           <>
             {/* SUMMARY CARDS */}
 
             <section className="summary-section">
-
               <div className="summary-card pending-card">
                 <p>Pending Entries</p>
                 <h2>{pendingEntries.length}</h2>
@@ -121,15 +78,11 @@ const AdminDashboard: React.FC = () => {
                 <p>Recently Approved Entries</p>
                 <h2>{approvedEntries.length}</h2>
               </div>
-
             </section>
 
             {/* MODERATION LIST */}
 
-            <section
-              className="dashboard-panel"
-              id="moderation"
-            >
+            <section className="dashboard-panel" id="moderation">
               <div className="panel-header">
                 <div>
                   <h2>Entries to Approve</h2>
@@ -146,8 +99,10 @@ const AdminDashboard: React.FC = () => {
                   <thead>
                     <tr>
                       <th>Food Name</th>
-                      <th>Category</th>
                       <th>Cost</th>
+                      <th>Category</th>
+                      <th>Location</th>
+                      <th>Submitted By</th>
                       <th>Submission Date</th>
                       <th>Status</th>
                     </tr>
@@ -157,40 +112,32 @@ const AdminDashboard: React.FC = () => {
                     {pendingEntries.length > 0 ? (
                       pendingEntries.map((entry) => (
                         <tr key={entry.id}>
-                          <td>{entry.name}</td>
-                          <td>{entry.category}</td>
-                          <td>₱{entry.cost}</td>
+                          <td>{entry.food_name}</td>
+                          <td>₱{entry.price}</td>
+                          <td>{entry.food_category}</td>
+                          <td>{entry.location_category}</td>
+                          <td>{entry.username}</td>
                           <td>
-                            {new Date(
-                              entry.submittedAt
-                            ).toLocaleDateString()}
+                            {new Date(entry.created_at).toLocaleDateString()}
                           </td>
                           <td>
-                            <span className="pending-badge">
-                              Pending
-                            </span>
+                            <span className="pending-badge">Pending</span>
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={5}>
-                          No pending entries found.
-                        </td>
+                        <td colSpan={6}>No pending entries found.</td>
                       </tr>
                     )}
                   </tbody>
                 </table>
               </div>
-
             </section>
 
             {/* APPROVED ENTRIES */}
 
-            <section
-              className="dashboard-panel"
-              id="approved"
-            >
+            <section className="dashboard-panel" id="approved">
               <div className="panel-header">
                 <div>
                   <h2>Recently Approved Entries</h2>
@@ -207,9 +154,11 @@ const AdminDashboard: React.FC = () => {
                   <thead>
                     <tr>
                       <th>Food Name</th>
-                      <th>Category</th>
                       <th>Cost</th>
-                      <th>Approval Date</th>
+                      <th>Category</th>
+                      <th>Location</th>
+                      <th>Approval By</th>
+                      <th>Approved Date</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -218,45 +167,37 @@ const AdminDashboard: React.FC = () => {
                     {approvedEntries.length > 0 ? (
                       approvedEntries.map((entry) => (
                         <tr key={entry.id}>
-                          <td>{entry.name}</td>
-                          <td>{entry.category}</td>
-                          <td>₱{entry.cost}</td>
+                          <td>{entry.food_name}</td>
+                          <td>₱{entry.price}</td>
+                          <td>{entry.food_category}</td>
+                          <td>{entry.location_category}</td>
+                          <td>{entry.reviewed_by}</td>
                           <td>
-                            {entry.approvedAt
-                              ? new Date(
-                                  entry.approvedAt
-                                ).toLocaleDateString()
+                            {entry.reviewed_at
+                              ? new Date(entry.reviewed_at).toLocaleDateString()
                               : "N/A"}
                           </td>
                           <td>
-                            <span className="approved-badge">
-                              Approved
-                            </span>
+                            <span className="approved-badge">Approved</span>
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={5}>
-                          No approved entries found.
-                        </td>
+                        <td colSpan={6}>No approved entries found.</td>
                       </tr>
                     )}
                   </tbody>
                 </table>
               </div>
-
             </section>
           </>
         )}
 
-        <footer className="admin-footer">
-          KaonTa Admin Dashboard
-        </footer>
-
+        <footer className="admin-footer">KaonTa Admin Dashboard</footer>
       </main>
     </div>
   );
-};
+}
 
 export default AdminDashboard;
