@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 
@@ -15,6 +16,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddFoodEntry from "./pages/AddFoodEntry";
 import ManageFoodEntries from "./pages/ManageFoodEntries";
+import AdminDashboard from "./pages/AdminDashboard";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 
@@ -25,7 +27,6 @@ function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Retrieve the user's role from their profile
   useEffect(() => {
     let active = true;
 
@@ -57,19 +58,18 @@ function App() {
       setLoading(false);
     }
 
-    // Listen for login and logout changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session?.user) {
         setRole(null);
+        setProfile(null);
         setLoading(false);
       } else {
         getUserRole(session.user.id);
       }
     });
 
-    // Check the existing session
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) {
         console.error("Session error:", error);
@@ -89,7 +89,6 @@ function App() {
     };
   }, []);
 
-  // Log out the current user
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
 
@@ -101,7 +100,6 @@ function App() {
     navigate("/");
   };
 
-  // Wait until the initial authentication check finishes
   if (loading) {
     return <p>Loading account...</p>;
   }
@@ -120,15 +118,19 @@ function App() {
         <main className="main-content">
           <Routes>
             <Route path="/" element={<Home role={role} />} />
+
             <Route
               path="/register"
               element={role ? <Navigate to="/" /> : <Register />}
             />
+
             <Route
               path="/login"
               element={role ? <Navigate to="/" /> : <Login />}
             />
+
             <Route path="/browse-food" element={<Explore />} />
+
             <Route
               path="/add-food"
               element={
@@ -141,8 +143,10 @@ function App() {
                 )
               }
             />
+
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+
             <Route
               path="/manage-food"
               element={
@@ -153,16 +157,18 @@ function App() {
                 )
               }
             />
+
             <Route
               path="/admin-dashboard"
               element={
                 role === "admin" ? (
-                  "Admin Dashboard Page"
+                  <AdminDashboard />
                 ) : (
                   <Navigate to={role === "student" ? "/" : "/login"} />
                 )
               }
             />
+
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
 
