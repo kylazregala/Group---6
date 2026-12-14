@@ -9,8 +9,8 @@ function Navbar() {
         <span>KaonTa</span>
       </NavLink>
 
-      {/*<nav>
-        <NavLink to="/">Home</NavLink>
+      <nav>
+        <NavLink to="/">Dashboard</NavLink>
         <a href="/#about">About</a>
         <a href="/#contact">Contact</a>
         <Link to="/login" className="login-link">
@@ -19,8 +19,8 @@ function Navbar() {
         <Link to="/register" className="register-button">
           Register
         </Link>
-      </nav>*/}
-      
+      </nav>
+
     </header>
   );
 }
