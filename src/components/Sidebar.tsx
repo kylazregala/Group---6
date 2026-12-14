@@ -4,10 +4,11 @@ import type { UserRole } from "../types";
 
 type SidebarProps = {
   role: UserRole | null;
+  username: string | null;
   onLogout: () => void;
 };
 
-function Sidebar({ role, onLogout }: SidebarProps) {
+function Sidebar({ role, username, onLogout }: SidebarProps) {
   return (
     <aside className="sidebar-wrapper">
       <div className="sidebar-content">
@@ -28,7 +29,7 @@ function Sidebar({ role, onLogout }: SidebarProps) {
         {role === "student" && (
           <>
             <NavLink to="/" className="register-button">
-              Hello, Username Chuchu!
+              Hello, {username}!
             </NavLink>
             <NavLink to="/browse-food" className="register-button">
               Browse Food
@@ -53,7 +54,7 @@ function Sidebar({ role, onLogout }: SidebarProps) {
         {role === "admin" && (
           <>
             <NavLink to="/admin-dashboard" className="register-button">
-              Admin Dashboard
+              Hello, Admin {username}!
             </NavLink>
             <NavLink to="/browse-food" className="register-button">
               Browse Food

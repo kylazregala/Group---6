@@ -3,24 +3,30 @@ import { Utensils } from "lucide-react";
 
 function Navbar() {
   return (
-    <header className="navbar">
+    <header
+      className="navbar"
+      style={{
+        position: "sticky",
+        top: 0,
+        zIndex: 100,
+      }}
+    >
       <NavLink to="/" className="brand">
         <Utensils size={25} />
         <span>KaonTa</span>
       </NavLink>
 
-      {/*<nav>
+      <nav>
         <NavLink to="/">Home</NavLink>
-        <a href="/#about">About</a>
-        <a href="/#contact">Contact</a>
+        <NavLink to="/about">About</NavLink>
+        <NavLink to="/contact">Contact</NavLink>
         <Link to="/login" className="login-link">
           Login
         </Link>
         <Link to="/register" className="register-button">
           Register
         </Link>
-      </nav>*/}
-      
+      </nav>
     </header>
   );
 }

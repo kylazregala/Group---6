@@ -56,7 +56,6 @@ function FoodEntryCard({
                 food_entry.has_tried ? "tried" : ""
               }`}
               onClick={() => onConfirm?.(food_entry.id)}
-              disabled={food_entry.has_tried}
             >
               {food_entry.has_tried
                 ? "✓ Tried!"
