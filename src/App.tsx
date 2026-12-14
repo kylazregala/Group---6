@@ -14,6 +14,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddFoodEntry from "./pages/AddFoodEntry";
 import ManageFoodEntries from "./pages/ManageFoodEntries";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   const [role, setRole] = useState<UserRole | null>(null);
@@ -114,7 +115,7 @@ function App() {
               element={
                 role === "student"
                   ? <AddFoodEntry />
-                  : <Navigate to={role === "admin" ? "/admin-dashboard" : "/login"} />
+                  : <Navigate to={role === "admin" ? "/AdminDashboard" : "/login"} />
               }
             />
 
@@ -131,7 +132,7 @@ function App() {
               path="/admin-dashboard"
               element={
                 role === "admin"
-                  ? "Admin Dashboard Page"
+                  ? "AdminDashboard"
                   : <Navigate to={role === "student" ? "/" : "/login"} />
               }
             />
