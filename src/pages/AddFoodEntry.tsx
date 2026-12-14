@@ -632,18 +632,6 @@ function AddFoodEntry() {
           )}
         </div>
 
-        {/* FOOD TRIAL INFORMATION */}
-        <div className="form-group full-width tried-checkbox">
-          <p>
-            <strong>Food Trial Confirmation</strong>
-          </p>
-
-          <p className="tried-description">
-            You can confirm that you've personally tried this food
-            after your food entry has been approved by an administrator.
-          </p>
-        </div>
-
         {/* ADMIN REVIEW NOTICE */}
         <div className="form-note full-width">
           <strong>Before submitting:</strong>
