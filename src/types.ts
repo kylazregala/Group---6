@@ -1,36 +1,49 @@
+
 export type UserRole = 'student' | 'admin';
+
 export type FoodEntryStatus = 'pending' | 'approved' | 'rejected';
+
 export type FoodCategory = 'Stew' | 'Soup' | 'Fried' | 'Boiled' | 'Steamed';
+
 export type LocationCategory = 'Inside Campus' | 'Outside Campus';
+
 export type FoodEntryCardVariant = 'favorite' | 'browse' | 'manage' | 'moderate';
+
 export type RejectionReason = 'Price Outdated' | 'Not A Food Image' | 'Other';
 
+// ==========================================
 // PROFILES DB TABLE
+// ==========================================
+
 export type Profile = {
-    id: string
-    username: string
-    email: string
-    password: string
-    role: UserRole
-    created_at: string
-}
+    id: string;
+    username: string;
+    email: string;
+    password: string;
+    role: UserRole;
+    created_at: string;
+};
+
 export type LoginFormData = {
-    email: string
-    password: string
-}
+    email: string;
+    password: string;
+};
 
 export type RegistrationFormData = {
-    username: string
-    email: string
-    password: string
-}
+    username: string;
+    email: string;
+    password: string;
+};
 
 export type ChangePasswordFormData = {
-    new_password: string
-    confirm_password: string
-}
+    new_password: string;
+    confirm_password: string;
+};
 
+// ==========================================
 // FOOD_ENTRIES DB TABLE
+// ==========================================
+
 export type FoodEntry = {
     id: number;
     user_id: string;
@@ -48,6 +61,7 @@ export type FoodEntry = {
     created_at: string;
     updated_at: string;
 
+    // Additional display data
     username: string;
     trial_count: number;
     image_url: string | null;
@@ -55,94 +69,105 @@ export type FoodEntry = {
 };
 
 export type FoodEntryFormData = {
-  food_name: string
-  price: number
-  food_category: FoodCategory
-  location_category: LocationCategory
-  address_description: string
-  image: File | null
-}
+    food_name: string;
+    price: number;
+    food_category: FoodCategory;
+    location_category: LocationCategory;
+    address_description: string;
+    image: File | null;
+};
 
 export type RejectFoodEntryFormData = {
-  rejection_reason: RejectionReason
-  rejection_note: string
-}
+    rejection_reason: RejectionReason;
+    rejection_note: string;
+};
 
+// ==========================================
 // FOOD_TRIALS DB TABLE
+// ==========================================
+
 export type FoodEntryTrial = {
-    id: string
-    user_id: string
-    food_entry_id: number
-    created_at: string
-}
+    id: string;
+    user_id: string;
+    food_entry_id: number;
+    created_at: string;
+};
+
+// ==========================================
+// FOOD ENTRY INSERT / UPDATE / MODERATION
+// ==========================================
 
 // Data required when creating a food entry.
 // Database-generated fields are excluded.
+
 export type FoodEntryInsert = {
-  user_id: string
-  food_name: string
-  price: number
-  food_category: FoodCategory
-  location_category: LocationCategory
-  address_description: string
-  image_path?: string | null
-  status?: FoodEntryStatus
-}
+    user_id: string;
+    food_name: string;
+    price: number;
+    food_category: FoodCategory;
+    location_category: LocationCategory;
+    address_description: string;
+    image_path?: string | null;
+    status?: FoodEntryStatus;
+};
 
 // Data allowed when a student edits their entry.
 // The application should reset its status to pending.
+
 export type FoodEntryUpdate = {
-  food_name?: string
-  price?: number
-  food_category?: FoodCategory
-  location_category?: LocationCategory
-  address_description?: string
-  image_path?: string | null
-  status?: "pending"
+    food_name?: string;
+    price?: number;
+    food_category?: FoodCategory;
+    location_category?: LocationCategory;
+    address_description?: string;
+    image_path?: string | null;
+    status?: "pending";
 };
 
 // Data used when an admin approves or rejects an entry.
+
 export type FoodEntryModeration = {
-  status: "approved" | "rejected"
-  reviewed_by: string
-  reviewed_at: string
-  rejection_reason?: RejectionReason | null
-  rejection_note?: string | null
+    status: "approved" | "rejected";
+    reviewed_by: string;
+    reviewed_at: string;
+    rejection_reason?: RejectionReason | null;
+    rejection_note?: string | null;
 };
 
 // Data used when creating a food trial.
+// food_entry_id uses number because food_entries.id is a number.
+
 export type FoodTrialInsert = {
-  user_id: string
-  food_entry_id: string
+    user_id: string;
+    food_entry_id: number;
 };
 
 // ==========================================
 // REUSABLE COMPONENT PROPS
 // ==========================================
+
 export type FoodEntryCardProps = {
     food_entry: FoodEntry;
     variant: FoodEntryCardVariant;
 };
 
-
-// ==============================================================================================================================
-// ADMIN DASHBOARD / STATISTICS OBJECTS (AGAD NA SA MAASSIGN IF MAGPAIMPLEMENT CYAG METRICS)
-// ==============================================================================================================================
+// ==========================================
+// ADMIN DASHBOARD / STATISTICS
+// ==========================================
 
 export type AdminDashboardStats = {
-  total_students: number
-  total_food_entries: number
-  pending_entries: number
-  approved_entries: number
-  rejected_entries: number
-  total_trials: number
-}
-
+    total_students: number;
+    total_food_entries: number;
+    pending_entries: number;
+    approved_entries: number;
+    rejected_entries: number;
+    total_trials: number;
+};
 
 export type StudentDashboardStats = {
-  total_submissions: number
-  pending_entries: number
-  approved_entries: number
-  rejected_entries: number
-  total_trials: number
-}
+    total_submissions: number;
+    pending_entries: number;
+    approved_entries: number;
+    rejected_entries: number;
+    total_trials: number;
+};

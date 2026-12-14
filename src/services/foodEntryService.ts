@@ -1,14 +1,26 @@
-import { supabase } from "../lib/supabaseClient";
-import type { FoodEntryFormData } from "../types";
-import type { FoodEntry } from "../types";
-import { uploadFoodEntryImage } from "../services/uploadFoodEntryImage";
 
-export async function addFoodEntry(entry: FoodEntryFormData): Promise<void> {
+import { supabase } from "../lib/supabaseClient";
+import type { FoodEntry, FoodEntryFormData } from "../types";
+
+import { uploadFoodEntryImage } from "./uploadFoodEntryImage";
+import { addFoodTrial } from "./foodTrialService";
+
+export async function addFoodEntry(
+    entry: FoodEntryFormData,
+    hasTried: boolean = false
+): Promise<void> {
+
     // Get the currently authenticated user
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {
+        data: { user },
+        error: userError
+    } = await supabase.auth.getUser();
 
     if (userError) throw userError;
-    if (!user) throw new Error("You must be logged in to add a food entry.");
+
+    if (!user) {
+        throw new Error("You must be logged in to add a food entry.");
+    }
 
     // Insert the food entry first
     const { data, error } = await supabase
@@ -30,16 +42,34 @@ export async function addFoodEntry(entry: FoodEntryFormData): Promise<void> {
     if (entry.image) {
         await uploadFoodEntryImage(data.id, entry.image);
     }
+
+    // Save the food trial if the checkbox was checked
+    if (hasTried) {
+        await addFoodTrial({
+            user_id: user.id,
+            food_entry_id: data.id
+        });
+    }
 }
 
 
+// ==========================================
+// GET FOOD ENTRIES
+// ==========================================
+
 export async function getFoodEntries(): Promise<FoodEntry[]> {
+
     // 1. Get the currently authenticated user
-    const { data: { user }, error: userError } =
-        await supabase.auth.getUser();
+    const {
+        data: { user },
+        error: userError
+    } = await supabase.auth.getUser();
 
     if (userError) throw userError;
-    if (!user) throw new Error("You must be logged in.");
+
+    if (!user) {
+        throw new Error("You must be logged in.");
+    }
 
     // 2. Determine the user's role
     const { data: profile, error: profileError } = await supabase
@@ -66,10 +96,15 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
     const { data: entries, error: entriesError } = await query;
 
     if (entriesError) throw entriesError;
-    if (!entries || entries.length === 0) return [];
+
+    if (!entries || entries.length === 0) {
+        return [];
+    }
 
     // 4. Retrieve submitter usernames
-    const userIds = [...new Set(entries.map(entry => entry.user_id))];
+    const userIds = [
+        ...new Set(entries.map(entry => entry.user_id))
+    ];
 
     const { data: profiles, error: profilesError } = await supabase
         .from("profiles")
@@ -104,7 +139,10 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
             let imageUrl: string | null = null;
 
             if (entry.image_path) {
-                const { data, error } = await supabase
+                const {
+                    data,
+                    error
+                } = await supabase
                     .storage
                     .from("food-photos")
                     .createSignedUrl(entry.image_path, 3600);
@@ -119,7 +157,9 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
                 username: submitter?.username ?? "Unknown Student",
                 image_url: imageUrl,
                 trial_count: entryTrials.length,
-                has_tried: entryTrials.some(trial => trial.user_id === user.id)
+                has_tried: entryTrials.some(
+                    trial => trial.user_id === user.id
+                )
             };
         })
     );
