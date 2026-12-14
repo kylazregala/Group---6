@@ -1,4 +1,5 @@
 
+
 export type UserRole = 'student' | 'admin';
 
 export type FoodEntryStatus = 'pending' | 'approved' | 'rejected';
@@ -13,7 +14,6 @@ export type FoodCategory =
     | 'Coffee'
     | 'Juice'
     | 'Milk Tea'
-    | 'Other Beverages'
     | 'Snacks'
     | 'Desserts';
 
@@ -27,10 +27,10 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     'Coffee',
     'Juice',
     'Milk Tea',
-    'Other Beverages',
     'Snacks',
     'Desserts'
 ];
+
 
 export type LocationCategory = 'Inside Campus' | 'Outside Campus';
 
