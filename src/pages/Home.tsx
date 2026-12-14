@@ -1,9 +1,9 @@
-
 import { Link } from "react-router-dom";
 
 function Home() {
   return (
     <main>
+      {/* HERO / DASHBOARD SECTION */}
       <section className="hero">
         <div className="hero-content">
           <span className="hero-label">
@@ -22,9 +22,39 @@ function Home() {
             and enjoy recommendations from fellow students.
           </p>
 
-          <Link to="/explore" className="primary-btn">
-            Explore Food Spots →
-          </Link>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+            <Link to="/browse-food" className="primary-btn">
+              Explore Food Spots →
+            </Link>
+            <Link
+              to="/register"
+              style={{
+                padding: "13px 22px",
+                color: "#b86b24",
+                background: "#fff8ef",
+                border: "1.5px solid #b86b24",
+                borderRadius: "9px",
+                fontSize: "14px",
+                fontWeight: 600,
+              }}
+            >
+              Register
+            </Link>
+            <Link
+              to="/login"
+              style={{
+                padding: "13px 22px",
+                color: "#514a42",
+                background: "#fff",
+                border: "1.5px solid #ded8ce",
+                borderRadius: "9px",
+                fontSize: "14px",
+                fontWeight: 600,
+              }}
+            >
+              Login
+            </Link>
+          </div>
 
           <div className="hero-note">
             <span>Affordable meals</span>
@@ -48,12 +78,15 @@ function Home() {
         </div>
       </section>
 
-      <section className="features">
+      {/* ABOUT SECTION */}
+      <section id="about" className="features">
         <div className="section-heading">
-          <span>WHY KAONTA?</span>
-          <h2>Good food within your budget.</h2>
+          <span>ABOUT KAONTA</span>
+          <h2>Built by students, for CTU Danao students.</h2>
           <p>
-            Finding affordable meals around campus is now easier.
+            KaonTa is a student-driven food discovery platform designed to help
+            Technologists locate budget-friendly meals, hidden carenderias, and
+            verified student favorites inside and outside CTU Danao Campus.
           </p>
         </div>
 
@@ -62,37 +95,115 @@ function Home() {
             <div className="feature-icon">₱</div>
             <h3>Budget-Friendly</h3>
             <p>
-              Discover food options based on your daily allowance.
+              Filter meals based on your daily allowance so you never overspend between classes.
             </p>
           </div>
 
           <div className="feature-card">
-            <div className="feature-icon">🍛</div>
-            <h3>Explore Local Food</h3>
+            <div className="feature-icon">📍</div>
+            <h3>Landmark-Based</h3>
             <p>
-              Find nearby eateries and discover different meals.
+              Easily find stalls inside and outside campus using familiar student landmarks.
             </p>
           </div>
 
           <div className="feature-card">
-            <div className="feature-icon">⭐</div>
-            <h3>Student Reviews</h3>
+            <div className="feature-icon">✅</div>
+            <h3>Student-Verified</h3>
             <p>
-              Read ratings and reviews shared by fellow students.
+              Real "I've Tried This!" confirmations from fellow students help you pick trusted spots.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="home-cta">
+      {/* CONTACT SECTION */}
+      <section
+        id="contact"
+        style={{
+          width: "100%",
+          padding: "75px 7%",
+          background: "#fffdf9",
+          borderTop: "1px solid #eee8df",
+        }}
+      >
+        <div className="section-heading">
+          <span>CONTACT US</span>
+          <h2>Have questions or suggestions?</h2>
+          <p>
+            Reach out to the KaonTa development team for inquiries, feedback, or food entry concerns.
+          </p>
+        </div>
+
+        <div className="feature-grid">
+          <div className="feature-card">
+            <div className="feature-icon">🏫</div>
+            <h3>Campus Location</h3>
+            <p>
+              Cebu Technological University – Danao Campus, Sabang, Danao City, Cebu
+            </p>
+          </div>
+
+          <div className="feature-card">
+            <div className="feature-icon">✉️</div>
+            <h3>Email Support</h3>
+            <p>
+              support@kaonta.test
+              <br />
+              admin@kaonta.test
+            </p>
+          </div>
+
+          <div className="feature-card">
+            <div className="feature-icon">💬</div>
+            <h3>Student Community</h3>
+            <p>
+              Create an account to submit food spots and help fellow students eat well on a budget.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* CALL TO ACTION */}
+      <section className="home-cta" style={{ background: "#f7f2e9" }}>
         <h2>Ready to find your next meal?</h2>
         <p>
-          Explore affordable food spots around CTU Danao Campus.
+          Sign up or log in to share your favorite food spots around CTU Danao Campus.
         </p>
 
-        <Link to="/explore" className="primary-btn">
-          Find Food Now →
-        </Link>
+        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "12px" }}>
+          <Link to="/browse-food" className="primary-btn">
+            Find Food Now →
+          </Link>
+          <Link
+            to="/register"
+            style={{
+              padding: "14px 25px",
+              color: "#b86b24",
+              background: "#fff",
+              border: "1.5px solid #b86b24",
+              borderRadius: "9px",
+              fontSize: "14px",
+              fontWeight: 600,
+            }}
+          >
+            Create Account
+          </Link>
+          <Link
+            to="/login"
+            style={{
+              padding: "14px 25px",
+              color: "#514a42",
+              background: "#fff",
+              border: "1.5px solid #ded8ce",
+              borderRadius: "9px",
+              fontSize: "14px",
+              fontWeight: 600,
+            }}
+          >
+            Login
+          </Link>
+        </div>
       </section>
     </main>
   );
