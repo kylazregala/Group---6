@@ -24,33 +24,18 @@ function FoodEntryCard({
           </span>
         </div>
 
-<<<<<<< HEAD
         <div className="food-card-content">
           <div className="food-card-heading">
             <h3>{food_entry.food_name}</h3>
-=======
-        <p className="food-card-submitter"><strong>{food_entry.location_category}</strong></p>
-
-        <p className="food-card-address">
-          <span>📍</span> {food_entry.address_description}
-        </p>
->>>>>>> 023261168dfebd32ebef48b8c99ec3cdeec5fe12
 
             <span className="food-card-price">
               ₱{food_entry.price.toFixed(2)}
             </span>
           </div>
 
-<<<<<<< HEAD
           <p className="food-card-address">
             <span>📍</span> {food_entry.address_description}
           </p>
-=======
-        <div className="food-card-footer">
-          <span className="trial-count">
-            ♥ {food_entry.trial_count} student/s tried this
-          </span>
->>>>>>> 023261168dfebd32ebef48b8c99ec3cdeec5fe12
 
           <p className="food-card-submitter">
             Entry by <strong>{food_entry.username}</strong>
@@ -114,19 +99,22 @@ function FoodEntryCard({
           </div>
 
           <p className="food-card-submitter">
-            Status: <strong>{formattedStatus}</strong> ·{" "}
-            <span>{food_entry.location_category}</span>
+            <span><strong>{food_entry.location_category}</strong></span>
           </p>
-
-          <p className="food-card-address">
-            <span>📍</span> {food_entry.address_description}
-          </p>
-
-          {food_entry.status === "rejected" && rejectionText && (
-            <p className="food-card-submitter">
-              Rejection reason: <strong>{rejectionText}</strong>
+            
+          <p className="food-card-submitter">
+            Status: <strong>{formattedStatus}</strong>
+            {food_entry.status === "rejected" && rejectionText && (
+            <p className="food-card-submitter-2">
+              Reason: <strong>{rejectionText}</strong>
             </p>
           )}
+          </p>
+
+          {/*<p className="food-card-address">
+            <span>📍</span> {food_entry.address_description}
+          </p>*/}
+
 
           <div className="food-card-footer">
             <span className="trial-count">

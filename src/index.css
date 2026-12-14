@@ -1419,10 +1419,17 @@ footer p {
 
 /* SUBMITTER */
 
-.food-card-submitter {
-  margin: 0 0 17px;
+.food-card-submitter, .food-card-submitter-2 {
   color: #999087;
   font-size: 11px;
+}
+
+.food-card-submitter {
+  margin: 0 0 17px;
+}
+
+.food-card-submitter-2 {
+    margin: 0 0 10px;
 }
 
 .food-card-submitter strong {

@@ -12,19 +12,8 @@ import type {
   FoodEntryUpdate,
   LocationCategory,
 } from "../types";
-
-const FOOD_CATEGORIES: FoodCategory[] = [
-  "Stew",
-  "Soup",
-  "Fried",
-  "Boiled",
-  "Steamed",
-];
-
-const LOCATION_CATEGORIES: LocationCategory[] = [
-  "Inside Campus",
-  "Outside Campus",
-];
+import { FOOD_CATEGORIES } from "../types";
+import { LOCATION_CATEGORIES } from "../types";
 
 function ManageFoodEntries() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);
@@ -277,7 +266,7 @@ function ManageFoodEntries() {
               className="primary-button"
               disabled={savingEdit}
             >
-              {savingEdit ? "Saving..." : "Save Changes (Set Pending)"}
+              {savingEdit ? "Saving..." : "Save Changes (Sets Entry to Pending Status)"}
             </button>
             <button
               type="button"
