@@ -102,8 +102,13 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
 
     // 4. Retrieve submitter usernames
     const userIds = [
-        ...new Set(entries.map((entry) => entry.user_id)),
-    ];
+    ...new Set([
+        ...entries.map((entry) => entry.user_id),
+        ...entries
+            .map((entry) => entry.reviewed_by)
+            .filter((id): id is string => id !== null),
+    ]),
+];
 
     const { data: profiles, error: profilesError } = await supabase
         .from("food_entry_submitters")
@@ -144,6 +149,10 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
                 (profile) => profile.id === entry.user_id
             );
 
+            const reviewer = profiles.find(
+                (profile) => profile.id === entry.reviewed_by
+            );
+
             const entryTrial = trials.find(
                 (trial) => trial.food_entry_id === entry.id
             );
@@ -168,6 +177,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
             return {
                 ...entry,
                 username: submitter?.username ?? "Unknown Student",
+                reviewed_by: reviewer?.username ?? null,
                 trial_count: entryTrial?.trial_count ?? 0,
                 image_url: imageUrl,
                 has_tried: userTrials.some(

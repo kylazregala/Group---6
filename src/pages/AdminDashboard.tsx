@@ -157,8 +157,8 @@ function AdminDashboard() {
                       <th>Cost</th>
                       <th>Category</th>
                       <th>Location</th>
-                      <th>Approval By</th>
-                      <th>Approved Date</th>
+                      <th>Approved By</th>
+                      <th>Approval Date</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -171,7 +171,7 @@ function AdminDashboard() {
                           <td>₱{entry.price}</td>
                           <td>{entry.food_category}</td>
                           <td>{entry.location_category}</td>
-                          <td>{entry.reviewed_by}</td>
+                          <td>{entry.reviewed_by ?? "N/A"}</td>
                           <td>
                             {entry.reviewed_at
                               ? new Date(entry.reviewed_at).toLocaleDateString()
