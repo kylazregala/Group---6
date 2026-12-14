@@ -5,6 +5,8 @@ import type {
     FoodEntry,
     FoodEntryFormData,
     FoodEntryUpdate,
+    FoodEntryModeration,
+    RejectFoodEntryFormData,
 } from "../types";
 
 import { uploadFoodEntryImage } from "./uploadFoodEntryImage";
@@ -16,7 +18,6 @@ import { uploadFoodEntryImage } from "./uploadFoodEntryImage";
 export async function addFoodEntry(
     entry: FoodEntryFormData
 ): Promise<void> {
-    // Get the currently authenticated user
     const {
         data: { user },
         error: userError,
@@ -28,7 +29,6 @@ export async function addFoodEntry(
         throw new Error("You must be logged in to add a food entry.");
     }
 
-    // Insert the food entry for administrative review
     const { data, error } = await supabase
         .from("food_entries")
         .insert({
@@ -45,7 +45,6 @@ export async function addFoodEntry(
 
     if (error) throw error;
 
-    // Upload the image if one was provided
     if (entry.image) {
         await uploadFoodEntryImage(data.id, entry.image);
     }
@@ -56,7 +55,6 @@ export async function addFoodEntry(
 // ==========================================
 
 export async function getFoodEntries(): Promise<FoodEntry[]> {
-    // 1. Get the current session, if any
     const {
         data: { session },
         error: sessionError,
@@ -66,7 +64,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
 
     const user = session?.user ?? null;
 
-    // 2. Determine the user's role
+    // Determine the user's role
     let isAdmin = false;
 
     if (user) {
@@ -81,13 +79,12 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
         isAdmin = profile.role === "admin";
     }
 
-    // 3. Retrieve food entries
+    // Retrieve food entries
     let query = supabase
         .from("food_entries")
         .select("*")
         .order("id");
 
-    // Guests and students only see approved entries
     if (!isAdmin) {
         query = query.eq("status", "approved");
     }
@@ -100,15 +97,15 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
         return [];
     }
 
-    // 4. Retrieve submitter usernames
+    // Retrieve submitter and reviewer usernames
     const userIds = [
-    ...new Set([
-        ...entries.map((entry) => entry.user_id),
-        ...entries
-            .map((entry) => entry.reviewed_by)
-            .filter((id): id is string => id !== null),
-    ]),
-];
+        ...new Set([
+            ...entries.map((entry) => entry.user_id),
+            ...entries
+                .map((entry) => entry.reviewed_by)
+                .filter((id): id is string => id !== null),
+        ]),
+    ];
 
     const { data: profiles, error: profilesError } = await supabase
         .from("food_entry_submitters")
@@ -117,7 +114,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
 
     if (profilesError) throw profilesError;
 
-    // 5. Retrieve trial counts
+    // Retrieve trial counts
     const entryIds = entries.map((entry) => entry.id);
 
     const { data: trials, error: trialsError } = await supabase
@@ -127,7 +124,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
 
     if (trialsError) throw trialsError;
 
-    // 6. Retrieve the current user's trial records
+    // Retrieve current user's trial records
     let userTrials: { food_entry_id: number }[] = [];
 
     if (user) {
@@ -142,7 +139,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
         userTrials = data ?? [];
     }
 
-    // 7. Combine the retrieved information
+    // Combine retrieved information
     const result: FoodEntry[] = await Promise.all(
         entries.map(async (entry) => {
             const submitter = profiles.find(
@@ -157,14 +154,10 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
                 (trial) => trial.food_entry_id === entry.id
             );
 
-            // Generate a signed image URL
             let imageUrl: string | null = null;
 
             if (entry.image_path) {
-                const {
-                    data,
-                    error,
-                } = await supabase
+                const { data, error } = await supabase
                     .storage
                     .from("food-photos")
                     .createSignedUrl(entry.image_path, 3600);
@@ -373,4 +366,81 @@ export async function deleteFoodEntry(entryId: number): Promise<void> {
         .eq("user_id", user.id);
 
     if (deleteError) throw deleteError;
+}
+
+// ==========================================
+// APPROVE FOOD ENTRY
+// ==========================================
+
+export async function approveFoodEntry(entryId: number): Promise<void> {
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) throw userError;
+
+    if (!user) {
+        throw new Error("You must be logged in to approve an entry.");
+    }
+
+    const moderationData: FoodEntryModeration = {
+        status: "approved",
+        reviewed_by: user.id,
+        reviewed_at: new Date().toISOString(),
+    };
+
+    const { data, error } = await supabase
+        .from("food_entries")
+        .update(moderationData)
+        .eq("id", entryId)
+        .eq("status", "pending")
+        .select("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+        throw new Error("Entry not found or it has already been reviewed.");
+    }
+}
+
+// ==========================================
+// REJECT FOOD ENTRY
+// ==========================================
+
+export async function rejectFoodEntry(
+    entryId: number,
+    rejectionData: RejectFoodEntryFormData
+): Promise<void> {
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) throw userError;
+
+    if (!user) {
+        throw new Error("You must be logged in to reject an entry.");
+    }
+
+    const moderationData: FoodEntryModeration = {
+        status: "rejected",
+        reviewed_by: user.id,
+        reviewed_at: new Date().toISOString(),
+        rejection_reason: rejectionData.rejection_reason,
+        rejection_others_note: rejectionData.rejection_others_note || null,
+    };
+
+    const { data, error } = await supabase
+        .from("food_entries")
+        .update(moderationData)
+        .eq("id", entryId)
+        .eq("status", "pending")
+        .select("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+        throw new Error("Entry not found or it has already been reviewed.");
+    }
 }
