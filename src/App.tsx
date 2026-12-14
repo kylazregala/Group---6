@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
@@ -14,6 +13,7 @@ import Explore from "./pages/Explore";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddFoodEntry from "./pages/AddFoodEntry";
+import ManageFoodEntries from "./pages/ManageFoodEntries";
 
 function App() {
   const [role, setRole] = useState<UserRole | null>(null);
@@ -96,54 +96,55 @@ function App() {
   }
 
   return (
-  <>
-    <Navbar />
+    <>
+      <Navbar />
 
-    <div className="sidebar-layout">
-      <Sidebar role={role} onLogout={handleLogout} />
+      <div className="sidebar-layout">
+        <Sidebar role={role} onLogout={handleLogout} />
 
-      <main className="main-content">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/register" element={role ? <Navigate to="/" /> : <Register />} />
-          <Route path="/login" element={role ? <Navigate to="/" /> : <Login />} />
-          <Route path="/browse-food" element={<Explore />} />
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/register" element={role ? <Navigate to="/" /> : <Register />} />
+            <Route path="/login" element={role ? <Navigate to="/" /> : <Login />} />
+            <Route path="/browse-food" element={<Explore />} />
 
-          <Route
-            path="/add-food"
-            element={
-              role === "student"
-                ? <AddFoodEntry />
-                : <Navigate to={role === "admin" ? "/admin-dashboard" : "/login"} />
-            }
-          />
+            <Route
+              path="/add-food"
+              element={
+                role === "student"
+                  ? <AddFoodEntry />
+                  : <Navigate to={role === "admin" ? "/admin-dashboard" : "/login"} />
+              }
+            />
 
-          <Route
-            path="/manage-food"
-            element={
-              role === "student" || role === "admin"
-                ? "Manage Food Entries Page"
-                : <Navigate to="/login" />
-            }
-          />
+            <Route
+              path="/manage-food"
+              element={
+                role === "student" || role === "admin"
+                  ? <ManageFoodEntries />
+                  : <Navigate to="/login" />
+              }
+            />
 
-          <Route
-            path="/admin-dashboard"
-            element={
-              role === "admin"
-                ? "Admin Dashboard Page"
-                : <Navigate to={role === "student" ? "/" : "/login"} />
-            }
-          />
+            <Route
+              path="/admin-dashboard"
+              element={
+                role === "admin"
+                  ? "Admin Dashboard Page"
+                  : <Navigate to={role === "student" ? "/" : "/login"} />
+              }
+            />
 
-          <Route path="*" element={<Navigate to="/" />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
 
-        <Footer />
-      </main>
-    </div>
-  </>
-);
+          <Footer />
+        </main>
+      </div>
+    </>
+  );
 }
 
 export default App;
+

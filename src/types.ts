@@ -148,6 +148,10 @@ export type FoodTrialInsert = {
 export type FoodEntryCardProps = {
     food_entry: FoodEntry;
     variant: FoodEntryCardVariant;
+    onConfirm?: (id: number) => void;
+    onEdit?: (entry: FoodEntry) => void;
+    onDelete?: (entry: FoodEntry) => void;
+    isDeleting?: boolean;
 };
 
 // ==========================================

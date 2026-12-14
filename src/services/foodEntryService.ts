@@ -1,6 +1,9 @@
-
 import { supabase } from "../lib/supabaseClient";
-import type { FoodEntry, FoodEntryFormData } from "../types";
+import type {
+    FoodEntry,
+    FoodEntryFormData,
+    FoodEntryUpdate,
+} from "../types";
 
 import { uploadFoodEntryImage } from "./uploadFoodEntryImage";
 import { addFoodTrial } from "./foodTrialService";
@@ -9,11 +12,10 @@ export async function addFoodEntry(
     entry: FoodEntryFormData,
     hasTried: boolean = false
 ): Promise<void> {
-
     // Get the currently authenticated user
     const {
         data: { user },
-        error: userError
+        error: userError,
     } = await supabase.auth.getUser();
 
     if (userError) throw userError;
@@ -31,7 +33,7 @@ export async function addFoodEntry(
             price: entry.price,
             food_category: entry.food_category,
             location_category: entry.location_category,
-            address_description: entry.address_description
+            address_description: entry.address_description,
         })
         .select("id")
         .single();
@@ -47,21 +49,21 @@ export async function addFoodEntry(
     if (hasTried) {
         await addFoodTrial({
             user_id: user.id,
-            food_entry_id: data.id
+            food_entry_id: data.id,
         });
     }
 }
-
 
 // ==========================================
 // GET FOOD ENTRIES
 // ==========================================
 
 export async function getFoodEntries(): Promise<FoodEntry[]> {
-
     // 1. Get the current session, if any
-    const { data: { session }, error: sessionError } =
-        await supabase.auth.getSession();
+    const {
+        data: { session },
+        error: sessionError,
+    } = await supabase.auth.getSession();
 
     if (sessionError) throw sessionError;
 
@@ -103,7 +105,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
 
     // 4. Retrieve submitter usernames
     const userIds = [
-        ...new Set(entries.map(entry => entry.user_id))
+        ...new Set(entries.map((entry) => entry.user_id)),
     ];
 
     const { data: profiles, error: profilesError } = await supabase
@@ -114,7 +116,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
     if (profilesError) throw profilesError;
 
     // 5. Retrieve trial counts
-    const entryIds = entries.map(entry => entry.id);
+    const entryIds = entries.map((entry) => entry.id);
 
     const { data: trials, error: trialsError } = await supabase
         .from("food_entry_trial_counts")
@@ -141,13 +143,12 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
     // 7. Combine the retrieved information
     const result: FoodEntry[] = await Promise.all(
         entries.map(async (entry) => {
-
             const submitter = profiles.find(
-                profile => profile.id === entry.user_id
+                (profile) => profile.id === entry.user_id
             );
 
             const entryTrial = trials.find(
-                trial => trial.food_entry_id === entry.id
+                (trial) => trial.food_entry_id === entry.id
             );
 
             // Generate a signed image URL
@@ -156,7 +157,7 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
             if (entry.image_path) {
                 const {
                     data,
-                    error
+                    error,
                 } = await supabase
                     .storage
                     .from("food-photos")
@@ -173,11 +174,174 @@ export async function getFoodEntries(): Promise<FoodEntry[]> {
                 trial_count: entryTrial?.trial_count ?? 0,
                 image_url: imageUrl,
                 has_tried: userTrials.some(
-                    trial => trial.food_entry_id === entry.id
-                )
+                    (trial) => trial.food_entry_id === entry.id
+                ),
             };
         })
     );
 
     return result;
 }
+
+export async function getMyFoodEntries(): Promise<FoodEntry[]> {
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) {
+        throw new Error("You must be logged in to view your food entries.");
+    }
+
+    const { data: entries, error: entriesError } = await supabase
+        .from("food_entries")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+    if (entriesError) throw entriesError;
+    if (!entries || entries.length === 0) return [];
+
+    const entryIds = entries.map((entry) => entry.id);
+
+    const { data: trials, error: trialsError } = await supabase
+        .from("food_entry_trial_counts")
+        .select("food_entry_id, trial_count")
+        .in("food_entry_id", entryIds);
+
+    if (trialsError) throw trialsError;
+
+    const { data: userTrials, error: userTrialsError } = await supabase
+        .from("food_trials")
+        .select("food_entry_id")
+        .eq("user_id", user.id)
+        .in("food_entry_id", entryIds);
+
+    if (userTrialsError) throw userTrialsError;
+
+    return Promise.all(
+        entries.map(async (entry) => {
+            const entryTrial = trials?.find(
+                (trial) => trial.food_entry_id === entry.id
+            );
+
+            let imageUrl: string | null = null;
+            if (entry.image_path) {
+                const { data, error } = await supabase
+                    .storage
+                    .from("food-photos")
+                    .createSignedUrl(entry.image_path, 3600);
+
+                if (error) throw error;
+                imageUrl = data.signedUrl;
+            }
+
+            return {
+                ...entry,
+                username: "",
+                trial_count: entryTrial?.trial_count ?? 0,
+                image_url: imageUrl,
+                has_tried: (userTrials ?? []).some(
+                    (trial) => trial.food_entry_id === entry.id
+                ),
+            };
+        })
+    );
+}
+
+export async function updateFoodEntry(
+    entryId: number,
+    updates: FoodEntryUpdate,
+    newImage?: File | null
+): Promise<void> {
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) {
+        throw new Error("You must be logged in to edit a food entry.");
+    }
+
+    const { data: existingEntry, error: fetchError } = await supabase
+        .from("food_entries")
+        .select("id, user_id, image_path")
+        .eq("id", entryId)
+        .single();
+
+    if (fetchError) throw fetchError;
+    if (!existingEntry || existingEntry.user_id !== user.id) {
+        throw new Error("You are not authorized to edit this food entry.");
+    }
+
+    const payload: FoodEntryUpdate = {
+        ...updates,
+        status: "pending",
+    };
+
+    const { error: updateError } = await supabase
+        .from("food_entries")
+        .update(payload)
+        .eq("id", entryId)
+        .eq("user_id", user.id);
+
+    if (updateError) throw updateError;
+
+    if (newImage) {
+        if (existingEntry.image_path) {
+            await supabase.storage
+                .from("food-photos")
+                .remove([existingEntry.image_path]);
+        }
+        await uploadFoodEntryImage(entryId, newImage);
+    }
+}
+
+export async function deleteFoodEntry(entryId: number): Promise<void> {
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) {
+        throw new Error("You must be logged in to delete a food entry.");
+    }
+
+    const { data: existingEntry, error: fetchError } = await supabase
+        .from("food_entries")
+        .select("id, user_id, image_path")
+        .eq("id", entryId)
+        .single();
+
+    if (fetchError) throw fetchError;
+    if (!existingEntry || existingEntry.user_id !== user.id) {
+        throw new Error("You are not authorized to delete this food entry.");
+    }
+
+    if (existingEntry.image_path) {
+        const { error: storageError } = await supabase.storage
+            .from("food-photos")
+            .remove([existingEntry.image_path]);
+
+        if (storageError) throw storageError;
+    }
+
+    const { error: trialsError } = await supabase
+        .from("food_trials")
+        .delete()
+        .eq("food_entry_id", entryId);
+
+    if (trialsError) throw trialsError;
+
+    const { error: deleteError } = await supabase
+        .from("food_entries")
+        .delete()
+        .eq("id", entryId)
+        .eq("user_id", user.id);
+
+    if (deleteError) throw deleteError;
+}
+
