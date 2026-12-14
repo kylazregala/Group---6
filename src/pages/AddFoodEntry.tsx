@@ -16,6 +16,8 @@ import type {
   FoodEntryFormData,
 } from "../types";
 
+import { addFoodEntry } from "../services/foodEntryService";
+
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const compressionOptions = {
@@ -26,6 +28,7 @@ const compressionOptions = {
 };
 
 function AddFoodEntry() {
+  // Dropdown options
   const categories: FoodCategory[] = [
     "Stew",
     "Soup",
@@ -57,6 +60,9 @@ function AddFoodEntry() {
 
   // Optional food trial confirmation
   const [hasTried, setHasTried] = useState(false);
+
+  // Submission state
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Feedback states
   const [message, setMessage] = useState("");
@@ -114,7 +120,6 @@ function AddFoodEntry() {
         compressionOptions
       );
 
-      // Ensure the output has a .webp filename
       const webpFile = new File(
         [compressedFile],
         `${selectedFile.name.replace(/\.[^/.]+$/, "")}.webp`,
@@ -192,16 +197,31 @@ function AddFoodEntry() {
     }
   };
 
+  // Reset form after successful submission
+  const resetForm = () => {
+    setFoodName("");
+    setPrice("");
+    setCategory("");
+    setLocationCategory("");
+    setAddress("");
+    setImage(null);
+    setHasTried(false);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   // Form submission
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     setMessage("");
     setMessageType("");
 
-    if (isCompressing) {
-      setMessage("Please wait for image compression to finish.");
-      setMessageType("error");
+    if (isCompressing || isSubmitting) {
       return;
     }
 
@@ -226,6 +246,7 @@ function AddFoodEntry() {
       return;
     }
 
+    // Prepare form data
     const formData: FoodEntryFormData = {
       food_name: foodName.trim(),
       price: numericPrice,
@@ -235,18 +256,39 @@ function AddFoodEntry() {
       image,
     };
 
-    // Temporary frontend preview until submission integration
-    console.log("Food Entry Preview:", {
-      ...formData,
-      has_tried: hasTried,
-      status: "pending",
-    });
+    try {
+      setIsSubmitting(true);
 
-    setMessage(
-      "Your food entry is valid! Image compression is complete. Database submission will be connected separately."
-    );
+      // Call the food entry service
+      await addFoodEntry(formData);
 
-    setMessageType("success");
+      setMessage(
+        "Food entry successfully submitted for administrative review!"
+      );
+
+      setMessageType("success");
+
+      // Reset form after successful submission
+      resetForm();
+
+      console.log("Food entry successfully submitted.", {
+        hasTried,
+      });
+
+    } catch (error) {
+      console.error("Food entry submission error:", error);
+
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while submitting your food entry."
+      );
+
+      setMessageType("error");
+
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -283,6 +325,7 @@ function AddFoodEntry() {
             onChange={(event) => setFoodName(event.target.value)}
             maxLength={100}
             required
+            disabled={isSubmitting}
           />
         </div>
 
@@ -301,6 +344,7 @@ function AddFoodEntry() {
             value={price}
             onChange={(event) => setPrice(event.target.value)}
             required
+            disabled={isSubmitting}
           />
         </div>
 
@@ -317,6 +361,7 @@ function AddFoodEntry() {
               setCategory(event.target.value as FoodCategory | "")
             }
             required
+            disabled={isSubmitting}
           >
             <option value="">Select food category</option>
 
@@ -343,6 +388,7 @@ function AddFoodEntry() {
               )
             }
             required
+            disabled={isSubmitting}
           >
             <option value="">Select location category</option>
 
@@ -368,6 +414,7 @@ function AddFoodEntry() {
             rows={4}
             maxLength={300}
             required
+            disabled={isSubmitting}
           />
 
           <small>
@@ -410,6 +457,7 @@ function AddFoodEntry() {
               accept="image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
               hidden
+              disabled={isSubmitting || isCompressing}
             />
 
             <small>Maximum original image size: 5MB</small>
@@ -439,7 +487,7 @@ function AddFoodEntry() {
                 type="button"
                 className="remove-image-btn"
                 onClick={handleRemoveImage}
-                disabled={isCompressing}
+                disabled={isSubmitting || isCompressing}
               >
                 Remove
               </button>
@@ -455,6 +503,7 @@ function AddFoodEntry() {
               id="hasTried"
               checked={hasTried}
               onChange={(event) => setHasTried(event.target.checked)}
+              disabled={isSubmitting}
             />
 
             <span>I've Tried This Food</span>
@@ -497,9 +546,13 @@ function AddFoodEntry() {
         <button
           type="submit"
           className="primary-button submit-food-btn full-width"
-          disabled={isCompressing}
+          disabled={isCompressing || isSubmitting}
         >
-          {isCompressing ? "Processing Image..." : "Add Entry for Review"}
+          {isSubmitting
+            ? "Submitting..."
+            : isCompressing
+              ? "Processing Image..."
+              : "Add Entry for Review"}
         </button>
       </form>
     </main>
