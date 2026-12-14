@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import type { UserRole } from "../types";
 
@@ -12,7 +11,6 @@ function Sidebar({ role, username, onLogout }: SidebarProps) {
   return (
     <aside className="sidebar-wrapper">
       <div className="sidebar-content">
-
         {/* GUEST */}
         {role === null && (
           <>
@@ -62,6 +60,19 @@ function Sidebar({ role, username, onLogout }: SidebarProps) {
             <NavLink to="/manage-food" className="register-button">
               Manage Food Entries
             </NavLink>
+
+            <div className="sidebar-divider"></div>
+
+            <p className="sidebar-label">ADMIN PANEL</p>
+
+            <a href="/admin-dashboard#moderation" className="register-button">
+              Approve Entries
+            </a>
+
+            <a href="/admin-dashboard#approved" className="register-button">
+              Approved Entries
+            </a>
+
             <button
               type="button"
               className="register-button"
@@ -71,7 +82,6 @@ function Sidebar({ role, username, onLogout }: SidebarProps) {
             </button>
           </>
         )}
-
       </div>
     </aside>
   );

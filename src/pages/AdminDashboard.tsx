@@ -33,22 +33,6 @@ function AdminDashboard() {
 
   return (
     <div className="admin-container">
-      <aside className="admin-sidebar">
-        <h2>KaonTa</h2>
-        <p className="sidebar-label">ADMIN PANEL</p>
-
-        <nav>
-          <a href="#dashboard" className="active">
-            Dashboard
-          </a>
-          <a href="#moderation">Approve Entries</a>
-          <a href="#approved">Approved Entries</a>
-        </nav>
-
-        <a href="/" className="logout-link">
-          Logout
-        </a>
-      </aside>
 
       <main className="admin-main" id="dashboard">
         <header className="admin-header">
