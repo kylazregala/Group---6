@@ -8,6 +8,8 @@ import {
   type DragEvent,
 } from "react";
 
+import imageCompression from "browser-image-compression";
+
 import type {
   FoodCategory,
   LocationCategory,
@@ -16,8 +18,14 @@ import type {
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
+const compressionOptions = {
+  maxSizeMB: 1,
+  maxWidthOrHeight: 1200,
+  useWebWorker: true,
+  fileType: "image/webp",
+};
+
 function AddFoodEntry() {
-  // Predefined dropdown options
   const categories: FoodCategory[] = [
     "Stew",
     "Soup",
@@ -43,6 +51,7 @@ function AddFoodEntry() {
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -70,16 +79,8 @@ function AddFoodEntry() {
     };
   }, [image]);
 
-  // Image selection and validation
-  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0];
-
-    if (selectedFile) {
-      validateAndSetImage(selectedFile);
-    }
-  };
-
-  const validateAndSetImage = (selectedFile: File) => {
+  // Validate, compress, and convert image to WebP
+  const validateAndSetImage = async (selectedFile: File) => {
     setMessage("");
     setMessageType("");
 
@@ -105,12 +106,56 @@ function AddFoodEntry() {
       return;
     }
 
-    setImage(selectedFile);
+    try {
+      setIsCompressing(true);
+
+      const compressedFile = await imageCompression(
+        selectedFile,
+        compressionOptions
+      );
+
+      // Ensure the output has a .webp filename
+      const webpFile = new File(
+        [compressedFile],
+        `${selectedFile.name.replace(/\.[^/.]+$/, "")}.webp`,
+        {
+          type: "image/webp",
+          lastModified: Date.now(),
+        }
+      );
+
+      setImage(webpFile);
+
+      setMessage("Image successfully compressed and converted to WebP.");
+      setMessageType("success");
+    } catch (error) {
+      console.error("Image compression error:", error);
+
+      setMessage("Unable to process this image. Please try another image.");
+      setMessageType("error");
+    } finally {
+      setIsCompressing(false);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  // Image selection
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+
+    if (selectedFile) {
+      void validateAndSetImage(selectedFile);
+    }
   };
 
   // Remove selected image
   const handleRemoveImage = () => {
     setImage(null);
+    setMessage("");
+    setMessageType("");
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -143,11 +188,7 @@ function AddFoodEntry() {
     const droppedFile = event.dataTransfer.files?.[0];
 
     if (droppedFile) {
-      validateAndSetImage(droppedFile);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      void validateAndSetImage(droppedFile);
     }
   };
 
@@ -157,6 +198,12 @@ function AddFoodEntry() {
 
     setMessage("");
     setMessageType("");
+
+    if (isCompressing) {
+      setMessage("Please wait for image compression to finish.");
+      setMessageType("error");
+      return;
+    }
 
     // Validate required fields
     if (
@@ -179,7 +226,6 @@ function AddFoodEntry() {
       return;
     }
 
-    // Match the updated FoodEntryFormData type
     const formData: FoodEntryFormData = {
       food_name: foodName.trim(),
       price: numericPrice,
@@ -189,7 +235,7 @@ function AddFoodEntry() {
       image,
     };
 
-    // Temporary frontend preview until Supabase integration
+    // Temporary frontend preview until submission integration
     console.log("Food Entry Preview:", {
       ...formData,
       has_tried: hasTried,
@@ -197,7 +243,7 @@ function AddFoodEntry() {
     });
 
     setMessage(
-      "Your food entry is valid! Actual submission will be available once Supabase is connected."
+      "Your food entry is valid! Image compression is complete. Database submission will be connected separately."
     );
 
     setMessageType("success");
@@ -346,9 +392,7 @@ function AddFoodEntry() {
           >
             <div className="upload-icon">↑</div>
 
-            <p>
-              Drag and drop your food image here
-            </p>
+            <p>Drag and drop your food image here</p>
 
             <span>or</span>
 
@@ -363,12 +407,16 @@ function AddFoodEntry() {
               ref={fileInputRef}
               type="file"
               id="foodImage"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
               hidden
             />
 
-            <small>Maximum image size: 5MB</small>
+            <small>Maximum original image size: 5MB</small>
+
+            {isCompressing && (
+              <small>Compressing image, please wait...</small>
+            )}
           </div>
 
           {/* Image Preview */}
@@ -383,7 +431,7 @@ function AddFoodEntry() {
                 <p>{image.name}</p>
 
                 <small>
-                  {(image.size / (1024 * 1024)).toFixed(2)} MB
+                  {(image.size / (1024 * 1024)).toFixed(2)} MB · WebP
                 </small>
               </div>
 
@@ -391,6 +439,7 @@ function AddFoodEntry() {
                 type="button"
                 className="remove-image-btn"
                 onClick={handleRemoveImage}
+                disabled={isCompressing}
               >
                 Remove
               </button>
@@ -398,28 +447,27 @@ function AddFoodEntry() {
           )}
         </div>
 
-        
-      {/* I've Tried This Food */}
-      <div className="form-group full-width tried-checkbox">
-        <label htmlFor="hasTried" className="checkbox-label">
-          <input
-          type="checkbox"
-          id="hasTried"
-          checked={hasTried}
-          onChange={(event) => setHasTried(event.target.checked)}
-          />
-      <span>I've Tried This Food</span>
-        </label>
+        {/* I've Tried This Food */}
+        <div className="form-group full-width tried-checkbox">
+          <label htmlFor="hasTried" className="checkbox-label">
+            <input
+              type="checkbox"
+              id="hasTried"
+              checked={hasTried}
+              onChange={(event) => setHasTried(event.target.checked)}
+            />
 
-        <p className="tried-description">
-        Confirm if you've personally tasted this food.
-        </p>
+            <span>I've Tried This Food</span>
+          </label>
 
-         <p className="tried-checkbox-note">
-         ⓘ Your confirmation will be recorded if you check this box.
-        </p>
-      </div>
+          <p className="tried-description">
+            Confirm if you've personally tasted this food.
+          </p>
 
+          <p className="tried-checkbox-note">
+            ⓘ Your confirmation will be recorded if you check this box.
+          </p>
+        </div>
 
         {/* Review Notice */}
         <div className="form-note full-width">
@@ -449,8 +497,9 @@ function AddFoodEntry() {
         <button
           type="submit"
           className="primary-button submit-food-btn full-width"
+          disabled={isCompressing}
         >
-          Add Entry for Review
+          {isCompressing ? "Processing Image..." : "Add Entry for Review"}
         </button>
       </form>
     </main>
