@@ -3,12 +3,15 @@ import { useEffect, useMemo, useState } from "react";
 import FoodEntryCard from "../components/FoodEntryCard";
 import { getFoodEntries } from "../services/foodEntryService";
 import type { FoodEntry } from "../types";
+import { FOOD_CATEGORIES } from "../types";
+import { LOCATION_CATEGORIES } from "../types";
 
 function Explore() {
   const [foods, setFoods] = useState<FoodEntry[]>([]);
   const [search, setSearch] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
-  const [category, setCategory] = useState("All Categories");
+  const [foodCategory, setFoodCategory] = useState("All Food Categories");
+  const [locationCategory, setLocationCategory] = useState("All Location Categories");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -45,17 +48,22 @@ function Explore() {
       const matchesBudget =
         maxBudget === "" || food.price <= Number(maxBudget);
 
-      const matchesCategory =
-        category === "All Categories" ||
-        food.food_category === category;
+      const matchesFoodCategory =
+        foodCategory === "All Food Categories" ||
+        food.food_category === foodCategory;
+
+      const matchesLocationCategory =
+        locationCategory === "All Location Categories" ||
+        food.location_category === locationCategory;
 
       return (
         matchesSearch &&
         matchesBudget &&
-        matchesCategory
+        matchesFoodCategory &&
+        matchesLocationCategory
       );
     });
-  }, [foods, search, maxBudget, category]);
+  }, [foods, search, maxBudget, foodCategory, locationCategory]);
 
   // Temporary handler until confirmation is connected to Supabase
   const handleConfirm = (id: number) => {
@@ -65,7 +73,8 @@ function Explore() {
   const clearFilters = () => {
     setSearch("");
     setMaxBudget("");
-    setCategory("All Categories");
+    setFoodCategory("All Food Categories");
+    setLocationCategory("All Location Categories");
   };
 
   return (
@@ -119,15 +128,36 @@ function Explore() {
 
           <select
             id="food-category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            value={foodCategory}
+            onChange={(e) => setFoodCategory(e.target.value)}
           >
-            <option>All Categories</option>
-            <option>Stew</option>
-            <option>Soup</option>
-            <option>Fried</option>
-            <option>Boiled</option>
-            <option>Steamed</option>
+            <option>All Food Categories</option>
+            
+            {FOOD_CATEGORIES.map((foodCategory) => (
+              <option key={foodCategory} value={foodCategory}>
+                {foodCategory}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="filter-group">
+          <label htmlFor="location-category">
+            Location Category
+          </label>
+
+          <select
+            id="location-category"
+            value={locationCategory}
+            onChange={(e) => setLocationCategory(e.target.value)}
+          >
+            <option>All Location Categories</option>
+            
+            {LOCATION_CATEGORIES.map((locationCategory) => (
+              <option key={locationCategory} value={locationCategory}>
+                {locationCategory}
+              </option>
+            ))}
           </select>
         </div>
 

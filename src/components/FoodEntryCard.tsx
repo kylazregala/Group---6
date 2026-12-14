@@ -34,6 +34,8 @@ function FoodEntryCard({
           </span>
         </div>
 
+        <p className="food-card-submitter"><strong>{food_entry.location_category}</strong></p>
+
         <p className="food-card-address">
           <span>📍</span> {food_entry.address_description}
         </p>
@@ -44,7 +46,7 @@ function FoodEntryCard({
 
         <div className="food-card-footer">
           <span className="trial-count">
-            ♥ {food_entry.trial_count} students tried this
+            ♥ {food_entry.trial_count} student/s tried this
           </span>
 
           <button
