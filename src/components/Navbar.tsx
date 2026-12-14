@@ -37,7 +37,7 @@ function Navbar({ role }: NavbarProps) {
         ) : (
           <>
             <NavLink to="/">Dashboard</NavLink>
-            <NavLink to="/browse-food">Feed</NavLink>
+            <NavLink to="/browse-food">Browse</NavLink>
           </>
         )}
       </nav>
