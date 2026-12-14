@@ -17,14 +17,15 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
 
     try {
       setLoading(true);
@@ -33,9 +34,9 @@ function Login() {
       const role = await loginUser(formData);
 
       if (role === "admin") {
-        navigate("/admin-dashboard");
+        navigate("/admin-dashboard", { replace: true });
       } else {
-        navigate("/");
+        navigate("/", { replace: true });
       }
     } catch (err) {
       console.error("Login error:", err);
@@ -61,6 +62,7 @@ function Login() {
             placeholder="Enter your email"
             value={formData.email}
             onChange={handleChange}
+            autoComplete="email"
             required
           />
 
@@ -79,6 +81,7 @@ function Login() {
               placeholder="Enter your password"
               value={formData.password}
               onChange={handleChange}
+              autoComplete="current-password"
               style={{ paddingRight: "46px" }}
               required
             />
@@ -102,7 +105,7 @@ function Login() {
         </form>
 
         <p className="auth-switch">
-          Don't have an account? <Link to="/register">Register</Link>
+          Don&apos;t have an account? <Link to="/register">Register</Link>
         </p>
       </div>
     </main>

@@ -1,7 +1,12 @@
 import { NavLink, Link } from "react-router-dom";
 import { Utensils } from "lucide-react";
+import type { UserRole } from "../types";
 
-function Navbar() {
+type NavbarProps = {
+  role: UserRole | null;
+};
+
+function Navbar({ role }: NavbarProps) {
   return (
     <header
       className="navbar"
@@ -17,15 +22,24 @@ function Navbar() {
       </NavLink>
 
       <nav>
-        <NavLink to="/">Home</NavLink>
-        <NavLink to="/about">About</NavLink>
-        <NavLink to="/contact">Contact</NavLink>
-        <Link to="/login" className="login-link">
-          Login
-        </Link>
-        <Link to="/register" className="register-button">
-          Register
-        </Link>
+        {role === null ? (
+          <>
+            <NavLink to="/">Home</NavLink>
+            <NavLink to="/about">About</NavLink>
+            <NavLink to="/contact">Contact</NavLink>
+            <Link to="/login" className="login-link">
+              Login
+            </Link>
+            <Link to="/register" className="register-button">
+              Register
+            </Link>
+          </>
+        ) : (
+          <>
+            <NavLink to="/">Dashboard</NavLink>
+            <NavLink to="/browse-food">Feed</NavLink>
+          </>
+        )}
       </nav>
     </header>
   );

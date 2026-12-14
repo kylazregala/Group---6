@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 
@@ -75,6 +74,7 @@ function App() {
         console.error("Session error:", error);
         if (active) {
           setRole(null);
+          setProfile(null);
           setLoading(false);
         }
         return;
@@ -97,7 +97,9 @@ function App() {
       return;
     }
 
-    navigate("/");
+    setRole(null);
+    setProfile(null);
+    navigate("/", { replace: true });
   };
 
   if (loading) {
@@ -106,7 +108,7 @@ function App() {
 
   return (
     <>
-      <Navbar />
+      <Navbar role={role} />
 
       <div className="sidebar-layout">
         <Sidebar
@@ -121,12 +123,12 @@ function App() {
 
             <Route
               path="/register"
-              element={role ? <Navigate to="/" /> : <Register />}
+              element={role ? <Navigate to="/" replace /> : <Register />}
             />
 
             <Route
               path="/login"
-              element={role ? <Navigate to="/" /> : <Login />}
+              element={role ? <Navigate to="/" replace /> : <Login />}
             />
 
             <Route path="/browse-food" element={<Explore />} />
@@ -139,6 +141,7 @@ function App() {
                 ) : (
                   <Navigate
                     to={role === "admin" ? "/admin-dashboard" : "/login"}
+                    replace
                   />
                 )
               }
@@ -153,7 +156,7 @@ function App() {
                 role === "student" || role === "admin" ? (
                   <ManageFoodEntries />
                 ) : (
-                  <Navigate to="/login" />
+                  <Navigate to="/login" replace />
                 )
               }
             />
@@ -164,12 +167,12 @@ function App() {
                 role === "admin" ? (
                   <AdminDashboard />
                 ) : (
-                  <Navigate to={role === "student" ? "/" : "/login"} />
+                  <Navigate to={role === "student" ? "/" : "/login"} replace />
                 )
               }
             />
 
-            <Route path="*" element={<Navigate to="/" />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
 
           <Footer />
