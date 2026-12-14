@@ -1,7 +1,8 @@
-
 import { useEffect, useMemo, useState } from "react";
 import FoodEntryCard from "../components/FoodEntryCard";
 import { getFoodEntries } from "../services/foodEntryService";
+import { addFoodTrial } from "../services/foodTrialService";
+import { removeFoodTrial } from "../services/foodTrialService";
 import type { FoodEntry } from "../types";
 import { FOOD_CATEGORIES } from "../types";
 import { LOCATION_CATEGORIES } from "../types";
@@ -11,7 +12,9 @@ function Explore() {
   const [search, setSearch] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
   const [foodCategory, setFoodCategory] = useState("All Food Categories");
-  const [locationCategory, setLocationCategory] = useState("All Location Categories");
+  const [locationCategory, setLocationCategory] = useState(
+    "All Location Categories",
+  );
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,11 +28,9 @@ function Explore() {
 
         const data = await getFoodEntries();
         setFoods(data);
-
       } catch (err) {
         console.error("Error fetching food entries:", err);
         setError("Unable to load food entries.");
-
       } finally {
         setLoading(false);
       }
@@ -38,6 +39,60 @@ function Explore() {
     fetchFoods();
   }, []);
 
+  // Confirm that the current student has tried a food entry
+
+  const handleConfirm = async (id: number) => {
+    const food = foods.find((item) => item.id === id);
+
+    if (!food) return;
+
+    try {
+      if (food.has_tried) {
+        await removeFoodTrial({
+          user_id: "",
+          food_entry_id: id,
+        });
+
+        setFoods((previousFoods) =>
+          previousFoods.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  trial_count: Math.max(0, item.trial_count - 1),
+                  has_tried: false,
+                }
+              : item,
+          ),
+        );
+      } else {
+        await addFoodTrial({
+          user_id: "",
+          food_entry_id: id,
+        });
+
+        setFoods((previousFoods) =>
+          previousFoods.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  trial_count: item.trial_count + 1,
+                  has_tried: true,
+                }
+              : item,
+          ),
+        );
+      }
+    } catch (err) {
+      console.error("Error updating food trial:", err);
+
+      if (err instanceof Error) {
+        alert(err.message);
+      } else {
+        alert("Unable to update your food trial. Please try again.");
+      }
+    }
+  };
+
   // Search and filter food entries
   const filteredFoods = useMemo(() => {
     return foods.filter((food) => {
@@ -45,8 +100,7 @@ function Explore() {
         .toLowerCase()
         .includes(search.toLowerCase());
 
-      const matchesBudget =
-        maxBudget === "" || food.price <= Number(maxBudget);
+      const matchesBudget = maxBudget === "" || food.price <= Number(maxBudget);
 
       const matchesFoodCategory =
         foodCategory === "All Food Categories" ||
@@ -65,11 +119,6 @@ function Explore() {
     });
   }, [foods, search, maxBudget, foodCategory, locationCategory]);
 
-  // Temporary handler until confirmation is connected to Supabase
-  const handleConfirm = (id: number) => {
-    console.log("Food entry selected for confirmation:", id);
-  };
-
   const clearFilters = () => {
     setSearch("");
     setMaxBudget("");
@@ -85,8 +134,8 @@ function Explore() {
         <h1>Explore Affordable Food</h1>
 
         <p>
-          Discover delicious and affordable meals around
-          your campus. Find food that matches your budget!
+          Discover delicious and affordable meals around your campus. Find food
+          that matches your budget!
         </p>
       </section>
 
@@ -107,9 +156,7 @@ function Explore() {
         </div>
 
         <div className="filter-group">
-          <label htmlFor="max-budget">
-            Maximum Budget (₱)
-          </label>
+          <label htmlFor="max-budget">Maximum Budget (₱)</label>
 
           <input
             id="max-budget"
@@ -122,9 +169,7 @@ function Explore() {
         </div>
 
         <div className="filter-group">
-          <label htmlFor="food-category">
-            Food Category
-          </label>
+          <label htmlFor="food-category">Food Category</label>
 
           <select
             id="food-category"
@@ -132,7 +177,7 @@ function Explore() {
             onChange={(e) => setFoodCategory(e.target.value)}
           >
             <option>All Food Categories</option>
-            
+
             {FOOD_CATEGORIES.map((foodCategory) => (
               <option key={foodCategory} value={foodCategory}>
                 {foodCategory}
@@ -142,9 +187,7 @@ function Explore() {
         </div>
 
         <div className="filter-group">
-          <label htmlFor="location-category">
-            Location Category
-          </label>
+          <label htmlFor="location-category">Location Category</label>
 
           <select
             id="location-category"
@@ -152,7 +195,7 @@ function Explore() {
             onChange={(e) => setLocationCategory(e.target.value)}
           >
             <option>All Location Categories</option>
-            
+
             {LOCATION_CATEGORIES.map((locationCategory) => (
               <option key={locationCategory} value={locationCategory}>
                 {locationCategory}
@@ -178,9 +221,7 @@ function Explore() {
           </div>
 
           {!loading && !error && (
-            <span className="food-results">
-              {filteredFoods.length} results
-            </span>
+            <span className="food-results">{filteredFoods.length} results</span>
           )}
         </div>
 
@@ -205,13 +246,8 @@ function Explore() {
           <div className="browse-empty-state">
             <span>🍜</span>
             <h3>No food entries found</h3>
-            <p>
-              Try changing your search or adjusting your filters.
-            </p>
-            <button
-              type="button"
-              onClick={clearFilters}
-            >
+            <p>Try changing your search or adjusting your filters.</p>
+            <button type="button" onClick={clearFilters}>
               Clear Filters
             </button>
           </div>
