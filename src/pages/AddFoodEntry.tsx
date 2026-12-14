@@ -259,8 +259,8 @@ function AddFoodEntry() {
     try {
       setIsSubmitting(true);
 
-      // Call the food entry service
-      await addFoodEntry(formData);
+      // Save food entry and optional food trial
+      await addFoodEntry(formData, hasTried);
 
       setMessage(
         "Food entry successfully submitted for administrative review!"
