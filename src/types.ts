@@ -166,10 +166,22 @@ export type FoodTrialInsert = {
 export type FoodEntryCardProps = {
     food_entry: FoodEntry;
     variant: FoodEntryCardVariant;
+
+    // Student actions
     onConfirm?: (id: number) => void;
+
+    // Manage actions
     onEdit?: (entry: FoodEntry) => void;
     onDelete?: (entry: FoodEntry) => void;
     isDeleting?: boolean;
+
+    // Admin moderation actions
+    onApprove?: (id: number) => void;
+    onReject?: (
+        id: number,
+        rejectionData: RejectFoodEntryFormData
+    ) => void;
+    isReviewing?: boolean;
 };
 
 // ==========================================

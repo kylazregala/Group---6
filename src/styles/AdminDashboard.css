@@ -15,20 +15,6 @@ body {
   min-height: 100vh;
 }
 
-.admin-sidebar {
-  width: 245px;
-  background: #183b2b;
-  color: white;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
-.admin-sidebar h2 {
-  margin-bottom: 40px;
-}
-
 .sidebar-label {
   font-size: 11px;
   color: #a9c2b1;

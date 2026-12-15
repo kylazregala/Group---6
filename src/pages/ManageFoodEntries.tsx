@@ -1,19 +1,24 @@
+
 import { useEffect, useState, type FormEvent } from "react";
 import imageCompression from "browser-image-compression";
 import FoodEntryCard from "../components/FoodEntryCard";
+import { supabase } from "../lib/supabaseClient";
 import {
   deleteFoodEntry,
+  getFoodEntries,
   getMyFoodEntries,
   updateFoodEntry,
+  approveFoodEntry,
+  rejectFoodEntry,
 } from "../services/foodEntryService";
 import type {
   FoodCategory,
   FoodEntry,
   FoodEntryUpdate,
   LocationCategory,
+  RejectFoodEntryFormData,
 } from "../types";
-import { FOOD_CATEGORIES } from "../types";
-import { LOCATION_CATEGORIES } from "../types";
+import { FOOD_CATEGORIES, LOCATION_CATEGORIES } from "../types";
 
 function ManageFoodEntries() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);
@@ -21,6 +26,8 @@ function ManageFoodEntries() {
   const [errorMsg, setErrorMsg] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [reviewingId, setReviewingId] = useState<number | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // Edit state
   const [editingEntry, setEditingEntry] = useState<FoodEntry | null>(null);
@@ -33,17 +40,40 @@ function ManageFoodEntries() {
   const [newImage, setNewImage] = useState<File | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
 
-  const loadMyEntries = async () => {
+  const loadEntries = async () => {
     try {
       setLoading(true);
       setErrorMsg("");
-      const data = await getMyFoodEntries();
+
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!user) throw new Error("You must be logged in.");
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+
+      if (profileError) throw profileError;
+
+      const admin = profile.role === "admin";
+      setIsAdmin(admin);
+
+      const data = admin
+        ? await getFoodEntries()
+        : await getMyFoodEntries();
+
       setEntries(data);
     } catch (err) {
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : "Unable to load your food entries."
+          : "Unable to load food entries."
       );
     } finally {
       setLoading(false);
@@ -51,7 +81,7 @@ function ManageFoodEntries() {
   };
 
   useEffect(() => {
-    void loadMyEntries();
+    void loadEntries();
   }, []);
 
   const handleStartEdit = (entry: FoodEntry) => {
@@ -93,8 +123,16 @@ function ManageFoodEntries() {
     if (!editingEntry) return;
 
     const numericPrice = Number(price);
-    if (!foodName.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0 || !address.trim()) {
-      setErrorMsg("Please complete all required edit fields with a valid price.");
+
+    if (
+      !foodName.trim() ||
+      !Number.isFinite(numericPrice) ||
+      numericPrice <= 0 ||
+      !address.trim()
+    ) {
+      setErrorMsg(
+        "Please complete all required edit fields with a valid price."
+      );
       return;
     }
 
@@ -113,10 +151,12 @@ function ManageFoodEntries() {
       };
 
       await updateFoodEntry(editingEntry.id, updates, newImage);
+
       setEditingEntry(null);
       setNewImage(null);
       setStatusMsg("Entry updated and returned to pending review.");
-      await loadMyEntries();
+
+      await loadEntries();
     } catch (err) {
       setErrorMsg(
         err instanceof Error
@@ -141,7 +181,11 @@ function ManageFoodEntries() {
       setStatusMsg("");
 
       await deleteFoodEntry(entry.id);
-      setEntries((prev) => prev.filter((item) => item.id !== entry.id));
+
+      setEntries((prev) =>
+        prev.filter((item) => item.id !== entry.id)
+      );
+
       setStatusMsg(`"${entry.food_name}" was deleted.`);
     } catch (err) {
       setErrorMsg(
@@ -154,14 +198,68 @@ function ManageFoodEntries() {
     }
   };
 
+  const handleApprove = async (id: number) => {
+    try {
+      setReviewingId(id);
+      setErrorMsg("");
+      setStatusMsg("");
+
+      await approveFoodEntry(id);
+
+      setStatusMsg("Food entry approved successfully.");
+      await loadEntries();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Failed to approve food entry."
+      );
+    } finally {
+      setReviewingId(null);
+    }
+  };
+
+  const handleReject = async (
+    id: number,
+    rejectionData: RejectFoodEntryFormData
+  ) => {
+    try {
+      setReviewingId(id);
+      setErrorMsg("");
+      setStatusMsg("");
+
+      await rejectFoodEntry(id, rejectionData);
+
+      setStatusMsg("Food entry rejected successfully.");
+      await loadEntries();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Failed to reject food entry."
+      );
+    } finally {
+      setReviewingId(null);
+    }
+  };
+
+  const pendingEntries = entries.filter(
+    (entry) => entry.status === "pending"
+  );
+
   return (
     <section className="page-container browse-page">
       <div className="browse-header">
-        <span className="eyebrow">STUDENT SUBMISSIONS</span>
+        <span className="eyebrow">
+          {isAdmin ? "ADMINISTRATION" : "STUDENT SUBMISSIONS"}
+        </span>
+
         <h1>Manage Food Entries</h1>
+
         <p>
-          View, edit, or delete the food entries you have submitted. Editing an
-          entry sets its status back to pending review.
+          {isAdmin
+            ? "Review pending food submissions and approve or reject them."
+            : "View, edit, or delete the food entries you have submitted. Editing an entry sets its status back to pending review."}
         </p>
       </div>
 
@@ -177,7 +275,7 @@ function ManageFoodEntries() {
         </div>
       )}
 
-      {editingEntry && (
+      {!isAdmin && editingEntry && (
         <form
           onSubmit={handleSaveEdit}
           className="browse-filter"
@@ -256,7 +354,9 @@ function ManageFoodEntries() {
               id="editImage"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => void handleEditImageChange(e.target.files?.[0])}
+              onChange={(e) =>
+                void handleEditImageChange(e.target.files?.[0])
+              }
             />
           </div>
 
@@ -266,8 +366,11 @@ function ManageFoodEntries() {
               className="primary-button"
               disabled={savingEdit}
             >
-              {savingEdit ? "Saving..." : "Save Changes (Sets Entry to Pending Status)"}
+              {savingEdit
+                ? "Saving..."
+                : "Save Changes (Sets Entry to Pending Status)"}
             </button>
+
             <button
               type="button"
               className="clear-filter-button"
@@ -282,14 +385,42 @@ function ManageFoodEntries() {
 
       <div className="food-list-heading">
         <div>
-          <h2>My Food Entries</h2>
-          <p>All food entries submitted under your account</p>
+          <h2>{isAdmin ? "Pending Food Entries" : "My Food Entries"}</h2>
+          <p>
+            {isAdmin
+              ? "Review submissions awaiting administrator approval."
+              : "All food entries submitted under your account"}
+          </p>
         </div>
-        <span className="food-results">{entries.length} Entries</span>
+
+        <span className="food-results">
+          {isAdmin ? pendingEntries.length : entries.length} Entries
+        </span>
       </div>
 
       {loading ? (
-        <p>Loading your food entries...</p>
+        <p>Loading food entries...</p>
+      ) : isAdmin ? (
+        pendingEntries.length === 0 ? (
+          <div className="browse-empty-state">
+            <span>🍽️</span>
+            <h3>No pending entries</h3>
+            <p>There are currently no food submissions waiting for review.</p>
+          </div>
+        ) : (
+          <div className="food-grid">
+            {pendingEntries.map((entry) => (
+              <FoodEntryCard
+                key={entry.id}
+                food_entry={entry}
+                variant="moderate"
+                onApprove={handleApprove}
+                onReject={handleReject}
+                isReviewing={reviewingId === entry.id}
+              />
+            ))}
+          </div>
+        )
       ) : entries.length === 0 ? (
         <div className="browse-empty-state">
           <span>🍽️</span>

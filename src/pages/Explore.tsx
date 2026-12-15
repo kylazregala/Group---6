@@ -30,7 +30,7 @@ function Explore() {
         setError("");
 
         const data = await getFoodEntries();
-        setFoods(data);
+        setFoods(data.filter((food) => food.status === "approved"));
       } catch (err) {
         console.error("Error fetching food entries:", err);
         setError("Unable to load food entries.");
