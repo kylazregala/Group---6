@@ -4,7 +4,7 @@ import type { FoodEntryCardProps, RejectionReason } from "../types";
 import { REJECTION_REASON } from "../types";
 
 function FoodEntryCard(props: FoodEntryCardProps) {
-  const { food_entry, variant } = props;
+  const { variant } = props;
 
   if (variant === "browse") {
     return <BrowseCard {...props} />;

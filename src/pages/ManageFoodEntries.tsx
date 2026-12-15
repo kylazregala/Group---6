@@ -4,6 +4,7 @@ import { getFoodEntries, getMyFoodEntries } from "../services/foodEntryService";
 import type { FoodEntry } from "../types";
 import AdminFoodEntries from "../components/FoodEntries/AdminFoodEntries";
 import StudentFoodEntries from "../components/FoodEntries/StudentFoodEntries";
+import Notification from "../components/Notification";
 
 function ManageFoodEntries() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);
@@ -72,17 +73,8 @@ function ManageFoodEntries() {
         </div>
       )}
 
-      {statusMsg && (
-        <div className="form-feedback success" style={{ marginBottom: "20px" }}>
-          {statusMsg}
-        </div>
-      )}
-
-      {errorMsg && (
-        <div className="form-feedback error" style={{ marginBottom: "20px" }}>
-          {errorMsg}
-        </div>
-      )}
+      <Notification type="success" message={statusMsg} />
+      <Notification type="error" message={errorMsg} />
 
       {!roleLoaded ? (
         <p>Loading food entries...</p>

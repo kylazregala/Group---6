@@ -1,0 +1,31 @@
+
+/* =========================================
+   KAONTA - NOTIFICATIONS
+========================================= */
+
+.notification {
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.notification-success {
+  color: #26713b;
+  background: #edf8ef;
+  border: 1px solid #c8e8cf;
+}
+
+.notification-error {
+  color: #b53d2e;
+  background: #fff0ed;
+  border: 1px solid #f2c9c1;
+}
+
+.notification-info {
+  color: #a75d1d;
+  background: #fff8ef;
+  border: 1px solid #ecd9c3;
+}
