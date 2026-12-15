@@ -84,7 +84,15 @@ function Login() {
       }
     } catch (err) {
       console.error("Login error:", err);
-      setError("Invalid email or password.");
+      const code = (err as { code?: string }).code;
+
+      if (code === "email_not_confirmed") {
+        setError("Please confirm your email before logging in.");
+      } else if (code === "invalid_credentials") {
+        setError("Invalid email or password.");
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
