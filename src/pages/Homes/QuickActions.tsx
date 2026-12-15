@@ -26,7 +26,7 @@ function QuickActions() {
           to="/browse-food"
           style={{ color: "#b86b24", fontWeight: 600, fontSize: "14px" }}
         >
-          Go to Browse Food →
+          Go to Browse Food
         </Link>
       </div>
 
@@ -46,7 +46,7 @@ function QuickActions() {
           to="/add-food"
           style={{ color: "#b86b24", fontWeight: 600, fontSize: "14px" }}
         >
-          Add Food Entry →
+          Add Food Entry
         </Link>
       </div>
 
@@ -72,10 +72,10 @@ function QuickActions() {
           }}
         >
           <Link to="/about" style={{ color: "#b86b24" }}>
-            About Page →
+            About Page
           </Link>
           <Link to="/contact" style={{ color: "#b86b24" }}>
-            Contact Page →
+            Contact Page
           </Link>
         </div>
       </div>

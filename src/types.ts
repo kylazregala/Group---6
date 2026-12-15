@@ -182,6 +182,9 @@ export type FoodEntryCardProps = {
         rejectionData: RejectFoodEntryFormData
     ) => void;
     isReviewing?: boolean;
+
+    decision?: "approve" | "reject" | null;
+    onDecisionChange?: (decision: "approve" | "reject" | null) => void;
 };
 
 // ==========================================

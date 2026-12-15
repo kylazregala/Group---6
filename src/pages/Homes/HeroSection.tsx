@@ -28,37 +28,7 @@ function HeroSection() {
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
           <Link to="/browse-food" className="primary-btn">
-            Browse Food Spots →
-          </Link>
-
-          <Link
-            to="/register"
-            style={{
-              padding: "12px 18px",
-              color: "#b86b24",
-              background: "#fff8ef",
-              border: "1px solid #e3c29d",
-              borderRadius: "9px",
-              fontSize: "14px",
-              fontWeight: 600,
-            }}
-          >
-            Register
-          </Link>
-
-          <Link
-            to="/login"
-            style={{
-              padding: "12px 18px",
-              color: "#514a42",
-              background: "#faf8f5",
-              border: "1px solid #ded8ce",
-              borderRadius: "9px",
-              fontSize: "14px",
-              fontWeight: 600,
-            }}
-          >
-            Login
+            Browse Food Spots
           </Link>
         </div>
       </div>

@@ -76,7 +76,7 @@ function Contact() {
       </div>
 
       <Link to="/" className="primary-btn">
-        ← Back to Home
+        Back to Home
       </Link>
     </main>
   );

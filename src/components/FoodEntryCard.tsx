@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { FoodEntryCardProps, RejectionReason } from "../types";
 import { REJECTION_REASON } from "../types";
 
@@ -12,6 +12,8 @@ function FoodEntryCard({
   onApprove,
   onReject,
   isReviewing = false,
+  decision,
+  onDecisionChange,
 }: FoodEntryCardProps) {
   if (variant === "browse") {
     return (
@@ -138,6 +140,8 @@ function FoodEntryCard({
         onApprove={onApprove}
         onReject={onReject}
         isReviewing={isReviewing}
+        decision={decision ?? null}
+        onDecisionChange={onDecisionChange}
       />
     );
   }
@@ -150,27 +154,41 @@ function ModerationCard({
   onApprove,
   onReject,
   isReviewing,
+  decision,
+  onDecisionChange,
 }: Pick<
   FoodEntryCardProps,
-  "food_entry" | "onApprove" | "onReject" | "isReviewing"
+  | "food_entry"
+  | "onApprove"
+  | "onReject"
+  | "isReviewing"
+  | "decision"
+  | "onDecisionChange"
 >) {
-  const [decision, setDecision] = useState<"approve" | "reject" | null>(null);
   const [rejectionReason, setRejectionReason] = useState<RejectionReason | "">(
     "",
   );
   const [otherNote, setOtherNote] = useState("");
 
-  const handleSubmit = () => {
-    if (decision === null) return;
+  useEffect(() => {
+    if (decision !== "reject") {
+      setRejectionReason("");
+      setOtherNote("");
+    }
+  }, [decision]);
 
+  const handleDecisionChange = (nextDecision: "approve" | "reject") => {
+    onDecisionChange?.(decision === nextDecision ? null : nextDecision);
+  };
+
+  const handleSubmit = () => {
     if (decision === "approve") {
       onApprove?.(food_entry.id);
-    } else {
-      if (rejectionReason === "") return;
-
+    } else if (decision === "reject" && rejectionReason !== "") {
       onReject?.(food_entry.id, {
         rejection_reason: rejectionReason,
-        rejection_others_note: otherNote,
+        rejection_others_note:
+          rejectionReason === "Other" ? otherNote.trim() : "",
       });
     }
   };
@@ -220,7 +238,17 @@ function ModerationCard({
               name={`decision-${food_entry.id}`}
               value="approve"
               checked={decision === "approve"}
-              onChange={() => setDecision("approve")}
+              onClick={(event) => {
+                if (decision === "approve") {
+                  event.preventDefault();
+                  handleDecisionChange("approve");
+                }
+              }}
+              onChange={() => {
+                if (decision !== "approve") {
+                  handleDecisionChange("approve");
+                }
+              }}
               disabled={isReviewing}
             />
             Approve
@@ -232,7 +260,17 @@ function ModerationCard({
               name={`decision-${food_entry.id}`}
               value="reject"
               checked={decision === "reject"}
-              onChange={() => setDecision("reject")}
+              onClick={(event) => {
+                if (decision === "reject") {
+                  event.preventDefault();
+                  handleDecisionChange("reject");
+                }
+              }}
+              onChange={() => {
+                if (decision !== "reject") {
+                  handleDecisionChange("reject");
+                }
+              }}
               disabled={isReviewing}
             />
             Reject
