@@ -185,7 +185,7 @@ function Login() {
 
         <p className="auth-switch">
           Don&apos;t have an account?{" "}
-          <Link to="/register">Register</Link>
+          <Link to="/register">Register here</Link>
         </p>
       </div>
     </main>

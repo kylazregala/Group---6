@@ -1,6 +1,12 @@
 
 import { useEffect, useState } from "react";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 
 import { supabase } from "./lib/supabaseClient";
 import type { UserRole, Profile } from "./types";
@@ -22,19 +28,22 @@ import Contact from "./pages/Contact";
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [role, setRole] = useState<UserRole | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Hide sidebar on guest-accessible landing and authentication pages.
+  const hideSidebar =
+    role === null &&
+    ["/", "/login", "/register", "/about", "/contact", "/browse-food"].includes(location.pathname);
+
   useEffect(() => {
     let active = true;
     let authCheckId = 0;
 
-    async function getUserRole(
-      userId: string,
-      requestId: number
-    ) {
+    async function getUserRole(userId: string, requestId: number) {
       try {
         const data = await getUserProfile(userId);
 
@@ -45,10 +54,7 @@ function App() {
       } catch (error) {
         if (!active || requestId !== authCheckId) return;
 
-        console.error(
-          "Unable to retrieve user profile:",
-          error
-        );
+        console.error("Unable to retrieve user profile:", error);
 
         setRole(null);
         setProfile(null);
@@ -61,21 +67,19 @@ function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        const requestId = ++authCheckId;
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const requestId = ++authCheckId;
 
-        if (!session?.user) {
-          setRole(null);
-          setProfile(null);
-          setLoading(false);
-          return;
-        }
-
-        setLoading(true);
-        void getUserRole(session.user.id, requestId);
+      if (!session?.user) {
+        setRole(null);
+        setProfile(null);
+        setLoading(false);
+        return;
       }
-    );
+
+      setLoading(true);
+      void getUserRole(session.user.id, requestId);
+    });
 
     // Check the existing session.
     const initialRequestId = authCheckId;
@@ -133,43 +137,32 @@ function App() {
     <>
       <Navbar role={role} />
 
-      <div className="sidebar-layout">
-        <Sidebar
-          role={role}
-          username={profile?.username ?? null}
-          onLogout={handleLogout}
-        />
+      <div
+        className={`sidebar-layout ${hideSidebar ? "no-sidebar" : ""}`}
+      >
+        {!hideSidebar && (
+          <Sidebar
+            role={role}
+            username={profile?.username ?? null}
+            onLogout={handleLogout}
+          />
+        )}
 
         <main className="main-content">
           <Routes>
-            <Route
-              path="/"
-              element={<Home role={role} />}
-            />
+            <Route path="/" element={<Home role={role} />} />
 
             {/* Registration stays visible even if Supabase
                 temporarily creates a session. */}
-            <Route
-              path="/register"
-              element={<Register />}
-            />
+            <Route path="/register" element={<Register />} />
 
             {/* Logged-in users cannot access the login page. */}
             <Route
               path="/login"
-              element={
-                role ? (
-                  <Navigate to="/" replace />
-                ) : (
-                  <Login />
-                )
-              }
+              element={role ? <Navigate to="/" replace /> : <Login />}
             />
 
-            <Route
-              path="/browse-food"
-              element={<Explore />}
-            />
+            <Route path="/browse-food" element={<Explore />} />
 
             <Route
               path="/add-food"
@@ -178,26 +171,16 @@ function App() {
                   <AddFoodEntry />
                 ) : (
                   <Navigate
-                    to={
-                      role === "admin"
-                        ? "/admin-dashboard"
-                        : "/login"
-                    }
+                    to={role === "admin" ? "/admin-dashboard" : "/login"}
                     replace
                   />
                 )
               }
             />
 
-            <Route
-              path="/about"
-              element={<About />}
-            />
+            <Route path="/about" element={<About />} />
 
-            <Route
-              path="/contact"
-              element={<Contact />}
-            />
+            <Route path="/contact" element={<Contact />} />
 
             <Route
               path="/manage-food"
@@ -216,22 +199,12 @@ function App() {
                 role === "admin" ? (
                   <AdminDashboard />
                 ) : (
-                  <Navigate
-                    to={
-                      role === "student"
-                        ? "/"
-                        : "/login"
-                    }
-                    replace
-                  />
+                  <Navigate to={role === "student" ? "/" : "/login"} replace />
                 )
               }
             />
 
-            <Route
-              path="*"
-              element={<Navigate to="/" replace />}
-            />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
 
           <Footer />

@@ -1,4 +1,3 @@
-
 import type { UserRole } from "../types";
 
 import AdminDashboard from "./Homes/AdminDashboard";
@@ -9,6 +8,7 @@ import QuickActions from "./Homes/QuickActions";
 type HomeProps = {
   role: UserRole | null;
 };
+
 
 function Home({ role }: HomeProps) {
   // ADMIN LANDING PAGE
