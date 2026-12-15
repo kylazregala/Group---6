@@ -293,6 +293,10 @@ export async function updateFoodEntry(
     const payload: FoodEntryUpdate = {
         ...updates,
         status: "pending",
+        reviewed_by: null,
+        reviewed_at: null,
+        rejection_reason: null,
+        rejection_others_note: null,
         updated_at: new Date().toISOString(),
     };
 

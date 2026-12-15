@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type ReactNode } from "react";
 import FoodEntryCard from "./FoodEntryCard";
 import type {
@@ -19,11 +18,15 @@ type FoodEntryListProps = {
   deletingId?: number | null;
 
   onApprove?: (id: number) => void;
-  onReject?: (
-    id: number,
-    rejectionData: RejectFoodEntryFormData,
-  ) => void;
+  onReject?: (id: number, rejectionData: RejectFoodEntryFormData) => void;
   reviewingId?: number | null;
+
+  selectedReviewId?: number | null;
+  selectedDecision?: "approve" | "reject" | null;
+  onDecisionChange?: (
+    id: number,
+    decision: "approve" | "reject" | null,
+  ) => void;
 };
 
 function FoodEntryList({
@@ -38,6 +41,9 @@ function FoodEntryList({
   onApprove,
   onReject,
   reviewingId,
+  selectedReviewId,
+  selectedDecision,
+  onDecisionChange,
 }: FoodEntryListProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const entriesPerPage = 6;
@@ -47,10 +53,7 @@ function FoodEntryList({
     setCurrentPage(1);
   }, [resetKey]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(entries.length / entriesPerPage),
-  );
+  const totalPages = Math.max(1, Math.ceil(entries.length / entriesPerPage));
 
   // Keep the page within the available range.
   const safeCurrentPage = Math.min(currentPage, totalPages);
@@ -101,6 +104,10 @@ function FoodEntryList({
             onApprove={onApprove}
             onReject={onReject}
             isReviewing={reviewingId === entry.id}
+            decision={selectedReviewId === entry.id ? selectedDecision : null}
+            onDecisionChange={(decision) =>
+              onDecisionChange?.(entry.id, decision)
+            }
           />
         ))}
       </div>

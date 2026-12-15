@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import type { FoodEntry } from "../../types";
 import { getFoodEntries } from "../../services/foodEntryService";
 import TextTableList from "../../components/TextTableList";
@@ -7,6 +8,26 @@ function AdminDashboard() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const location = useLocation();
+
+  useEffect(() => {
+    if (loading) return;
+
+    if (!location.hash) {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+      return;
+    }
+
+    const sectionId = location.hash.substring(1);
+
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [location.hash, loading]);
 
   useEffect(() => {
     const fetchEntries = async () => {
@@ -37,7 +58,8 @@ function AdminDashboard() {
     .filter((entry) => entry.status === "approved")
     .sort(
       (a, b) =>
-        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+        (b.reviewed_at ? new Date(b.reviewed_at).getTime() : 0) -
+        (a.reviewed_at ? new Date(a.reviewed_at).getTime() : 0),
     );
 
   return (

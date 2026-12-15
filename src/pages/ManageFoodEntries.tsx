@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useRef, type FormEvent } from "react";
 import imageCompression from "browser-image-compression";
 import FoodEntryList from "../components/FoodEntryList";
 import ConfirmationModal from "../components/ConfirmationModal";
@@ -26,8 +26,14 @@ function ManageFoodEntries() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
+  const editFormRef = useRef<HTMLFormElement>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
+  const [selectedReviewId, setSelectedReviewId] = useState<number | null>(null);
+  const [selectedDecision, setSelectedDecision] = useState<
+    "approve" | "reject" | null
+  >(null);
+
   const [isAdmin, setIsAdmin] = useState(false);
 
   // Edit state
@@ -91,6 +97,13 @@ function ManageFoodEntries() {
     setLocationCategory(entry.location_category);
     setAddress(entry.address_description);
     setNewImage(null);
+
+    setTimeout(() => {
+      editFormRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
   };
 
   const handleEditImageChange = async (file: File | undefined) => {
@@ -188,6 +201,19 @@ function ManageFoodEntries() {
     }
   };
 
+  const handleDecisionChange = (
+    id: number,
+    decision: "approve" | "reject" | null,
+  ) => {
+    if (decision === null) {
+      setSelectedReviewId(null);
+      setSelectedDecision(null);
+    } else {
+      setSelectedReviewId(id);
+      setSelectedDecision(decision);
+    }
+  };
+
   const handleApprove = async (id: number) => {
     try {
       setReviewingId(id);
@@ -261,6 +287,7 @@ function ManageFoodEntries() {
 
       {!isAdmin && editingEntry && (
         <form
+          ref={editFormRef}
           onSubmit={handleSaveEdit}
           className="browse-filter"
           style={{ gridTemplateColumns: "1fr 1fr", marginBottom: "36px" }}
@@ -403,6 +430,9 @@ function ManageFoodEntries() {
           onEdit={handleStartEdit}
           onDelete={(entry) => setEntryToDelete(entry)}
           deletingId={deletingId}
+          selectedReviewId={selectedReviewId}
+          selectedDecision={selectedDecision}
+          onDecisionChange={handleDecisionChange}
         />
       )}
 

@@ -8,7 +8,7 @@ type AdminSidebarProps = {
 function AdminSidebar({ username, onLogout }: AdminSidebarProps) {
   return (
     <>
-      <NavLink to="/admin-dashboard" className="register-button">
+      <NavLink to="/" className="register-button">
         Hello, Admin {username}!
       </NavLink>
 
@@ -20,23 +20,11 @@ function AdminSidebar({ username, onLogout }: AdminSidebarProps) {
         Manage Food Entries
       </NavLink>
 
-      <div className="sidebar-divider"></div>
-
-      <p className="sidebar-label">ADMIN PANEL</p>
-
-      <a href="/admin-dashboard#moderation" className="register-button">
-        Approve Entries
-      </a>
-
-      <a href="/admin-dashboard#approved" className="register-button">
+      <NavLink to="/admin-dashboard#approved" className="register-button">
         Approved Entries
-      </a>
+      </NavLink>
 
-      <button
-        type="button"
-        className="register-button"
-        onClick={onLogout}
-      >
+      <button type="button" className="register-button" onClick={onLogout}>
         Logout
       </button>
     </>

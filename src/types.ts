@@ -140,6 +140,10 @@ export type FoodEntryUpdate = {
     image_path?: string | null;
     status?: "pending";
     updated_at?: string;
+    reviewed_by?: string | null;
+    reviewed_at?: string | null;
+    rejection_reason?: RejectionReason | null;
+    rejection_others_note?: string | null;
 };
 
 export type FoodEntryModeration = {
