@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import type { FoodEntry } from "../../types";
 import { getFoodEntries } from "../../services/foodEntryService";
-import TextTableList from "../../components/TextTableList";
+import TextTableList from "../TextTableList";
 
 function AdminDashboard() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);

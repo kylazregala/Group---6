@@ -1,9 +1,9 @@
 import type { UserRole } from "../types";
 
-import AdminDashboard from "./Homes/AdminDashboard";
-import HeroSection from "./Homes/HeroSection";
-import StudentFavorites from "./Homes/StudentFavorites";
-import QuickActions from "./Homes/QuickActions";
+import AdminDashboard from "../components/Homes/AdminDashboard";
+import HeroSection from "../components/Homes/HeroSection";
+import StudentFavorites from "../components/Homes/StudentFavorites";
+import QuickActions from "../components/Homes/QuickActions";
 
 type HomeProps = {
   role: UserRole | null;
