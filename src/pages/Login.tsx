@@ -1,11 +1,18 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  Link,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+
 import { loginUser } from "../services/loginService";
 import type { LoginFormData } from "../types";
 import PasswordVisibilityToggle from "../components/PasswordVisibilityToggle";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [formData, setFormData] = useState<LoginFormData>({
     email: "",
@@ -15,23 +22,60 @@ function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [successNotification, setSuccessNotification] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Receive successful registration notification.
+  useEffect(() => {
+    const state = location.state as
+      | { registrationSuccess?: boolean }
+      | null;
+
+    if (state?.registrationSuccess) {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+
+      setSuccessNotification(true);
+
+      // Clear navigation state so notification won't repeat on refresh.
+      navigate(location.pathname, {
+        replace: true,
+        state: null,
+      });
+
+      const notificationTimer = window.setTimeout(() => {
+        setSuccessNotification(false);
+      }, 5000);
+
+      return () => {
+        window.clearTimeout(notificationTimer);
+      };
+    }
+  }, [location.state, location.pathname, navigate]);
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
+
+    setError("");
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     if (loading) return;
 
     try {
       setLoading(true);
       setError("");
 
-      const role = await loginUser(formData);
+      const role = await loginUser({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
 
       if (role === "admin") {
         navigate("/admin-dashboard", { replace: true });
@@ -49,12 +93,39 @@ function Login() {
   return (
     <main className="auth-container">
       <div className="auth-card">
+        {/* Registration Success Popup */}
+        {successNotification && (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              padding: "14px 16px",
+              marginBottom: "20px",
+              borderRadius: "10px",
+              background: "#edf8ef",
+              border: "1px solid #c8e8cf",
+              color: "#26713b",
+              fontSize: "13px",
+              lineHeight: "1.6",
+            }}
+          >
+            <strong>✓ Account created successfully!</strong>
+            <p style={{ margin: "3px 0 0" }}>
+              You can now login to your account.
+            </p>
+          </div>
+        )}
+
         <span className="eyebrow">WELCOME BACK</span>
+
         <h1>Login to KaonTa</h1>
+
         <p>Access your account to discover affordable food.</p>
 
         <form onSubmit={handleSubmit}>
+          {/* Email */}
           <label htmlFor="email">Email Address</label>
+
           <input
             id="email"
             name="email"
@@ -67,7 +138,9 @@ function Login() {
             required
           />
 
+          {/* Password */}
           <label htmlFor="password">Password</label>
+
           <div
             style={{
               position: "relative",
@@ -97,8 +170,8 @@ function Login() {
 
           {error && (
             <p className="error-message" role="alert">
-           {error}
-           </p>
+              {error}
+            </p>
           )}
 
           <button
@@ -111,7 +184,8 @@ function Login() {
         </form>
 
         <p className="auth-switch">
-          Don&apos;t have an account? <Link to="/register">Register</Link>
+          Don&apos;t have an account?{" "}
+          <Link to="/register">Register</Link>
         </p>
       </div>
     </main>
