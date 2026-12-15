@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FoodEntry } from "../../types";
 import { getFoodEntries } from "../../services/foodEntryService";
+import TextTableList from "../../components/TextTableList";
 
 function AdminDashboard() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);
@@ -26,22 +27,21 @@ function AdminDashboard() {
   }, []);
 
   const pendingEntries = entries
-  .filter((entry) => entry.status === "pending")
-  .sort(
-    (a, b) =>
-      new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
-  );
+    .filter((entry) => entry.status === "pending")
+    .sort(
+      (a, b) =>
+        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+    );
 
-const approvedEntries = entries
-  .filter((entry) => entry.status === "approved")
-  .sort(
-    (a, b) =>
-      new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
-  );
+  const approvedEntries = entries
+    .filter((entry) => entry.status === "approved")
+    .sort(
+      (a, b) =>
+        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+    );
 
   return (
     <div className="admin-container">
-
       <main className="admin-main" id="dashboard">
         <header className="admin-header">
           <div>
@@ -87,43 +87,34 @@ const approvedEntries = entries
               </div>
 
               <div className="table-wrapper">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Food Name</th>
-                      <th>Cost</th>
-                      <th>Category</th>
-                      <th>Location</th>
-                      <th>Submitted By</th>
-                      <th>Submission Date/Time</th>
-                      <th>Status</th>
+                <TextTableList
+                  headers={[
+                    "Food Name",
+                    "Cost",
+                    "Category",
+                    "Location",
+                    "Submitted By",
+                    "Submission Date/Time",
+                    "Status",
+                  ]}
+                  emptyMessage="No pending entries found."
+                  rowsPerPage={6}
+                  resetKey="pending"
+                >
+                  {pendingEntries.map((entry) => (
+                    <tr key={entry.id}>
+                      <td>{entry.food_name}</td>
+                      <td>₱{entry.price}</td>
+                      <td>{entry.food_category}</td>
+                      <td>{entry.location_category}</td>
+                      <td>{entry.username}</td>
+                      <td>{new Date(entry.updated_at).toLocaleString()}</td>
+                      <td>
+                        <span className="pending-badge">Pending</span>
+                      </td>
                     </tr>
-                  </thead>
-
-                  <tbody>
-                    {pendingEntries.length > 0 ? (
-                      pendingEntries.map((entry) => (
-                        <tr key={entry.id}>
-                          <td>{entry.food_name}</td>
-                          <td>₱{entry.price}</td>
-                          <td>{entry.food_category}</td>
-                          <td>{entry.location_category}</td>
-                          <td>{entry.username}</td>
-                          <td>
-                            {new Date(entry.updated_at).toLocaleString()}
-                          </td>
-                          <td>
-                            <span className="pending-badge">Pending</span>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={6}>No pending entries found.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                  ))}
+                </TextTableList>
               </div>
             </section>
 
@@ -142,45 +133,38 @@ const approvedEntries = entries
               </div>
 
               <div className="table-wrapper">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Food Name</th>
-                      <th>Cost</th>
-                      <th>Category</th>
-                      <th>Location</th>
-                      <th>Approved By</th>
-                      <th>Approval Date/Time</th>
-                      <th>Status</th>
+                <TextTableList
+                  headers={[
+                    "Food Name",
+                    "Cost",
+                    "Category",
+                    "Location",
+                    "Approved By",
+                    "Approval Date/Time",
+                    "Status",
+                  ]}
+                  emptyMessage="No approved entries found."
+                  rowsPerPage={6}
+                  resetKey="approved"
+                >
+                  {approvedEntries.map((entry) => (
+                    <tr key={entry.id}>
+                      <td>{entry.food_name}</td>
+                      <td>₱{entry.price}</td>
+                      <td>{entry.food_category}</td>
+                      <td>{entry.location_category}</td>
+                      <td>{entry.reviewed_by ?? "N/A"}</td>
+                      <td>
+                        {entry.reviewed_at
+                          ? new Date(entry.reviewed_at).toLocaleString()
+                          : "N/A"}
+                      </td>
+                      <td>
+                        <span className="approved-badge">Approved</span>
+                      </td>
                     </tr>
-                  </thead>
-
-                  <tbody>
-                    {approvedEntries.length > 0 ? (
-                      approvedEntries.map((entry) => (
-                        <tr key={entry.id}>
-                          <td>{entry.food_name}</td>
-                          <td>₱{entry.price}</td>
-                          <td>{entry.food_category}</td>
-                          <td>{entry.location_category}</td>
-                          <td>{entry.reviewed_by ?? "N/A"}</td>
-                          <td>
-                            {entry.reviewed_at
-                              ? new Date(entry.reviewed_at).toLocaleString()
-                              : "N/A"}
-                          </td>
-                          <td>
-                            <span className="approved-badge">Approved</span>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={6}>No approved entries found.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                  ))}
+                </TextTableList>
               </div>
             </section>
           </>
