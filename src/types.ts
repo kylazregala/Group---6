@@ -43,9 +43,9 @@ export const LOCATION_CATEGORIES: LocationCategory[] = [
 
 export type FoodEntryCardVariant = 'favorite' | 'browse' | 'manage' | 'moderate';
 
-export type RejectionReason = 'Price Outdated' | 'Not A Food Image' | 'Other';
+export type RejectionReason = 'Price Outdated' | 'Not A Food Image' | 'Duplicate Entry' | 'Other';
 
-export const REJECTION_REASON: RejectionReason[] = ['Price Outdated', 'Not A Food Image', 'Other'];
+export const REJECTION_REASON: RejectionReason[] = ['Price Outdated', 'Not A Food Image', 'Duplicate Entry', 'Other'];
 
 // ==========================================
 // PROFILES DB TABLE
@@ -140,6 +140,7 @@ export type FoodEntryUpdate = {
     address_description?: string;
     image_path?: string | null;
     status?: "pending";
+    updated_at?: string;
 };
 
 export type FoodEntryModeration = {

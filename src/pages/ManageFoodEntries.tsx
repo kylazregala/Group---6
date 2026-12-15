@@ -1,7 +1,7 @@
-
 import { useEffect, useState, type FormEvent } from "react";
 import imageCompression from "browser-image-compression";
 import FoodEntryCard from "../components/FoodEntryCard";
+import ConfirmationModal from "../components/ConfirmationModal";
 import { supabase } from "../lib/supabaseClient";
 import {
   deleteFoodEntry,
@@ -21,6 +21,7 @@ import type {
 import { FOOD_CATEGORIES, LOCATION_CATEGORIES } from "../types";
 
 function ManageFoodEntries() {
+  const [entryToDelete, setEntryToDelete] = useState<FoodEntry | null>(null);
   const [entries, setEntries] = useState<FoodEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
@@ -64,16 +65,12 @@ function ManageFoodEntries() {
       const admin = profile.role === "admin";
       setIsAdmin(admin);
 
-      const data = admin
-        ? await getFoodEntries()
-        : await getMyFoodEntries();
+      const data = admin ? await getFoodEntries() : await getMyFoodEntries();
 
       setEntries(data);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Unable to load food entries."
+        err instanceof Error ? err.message : "Unable to load food entries.",
       );
     } finally {
       setLoading(false);
@@ -112,7 +109,7 @@ function ManageFoodEntries() {
     const webpFile = new File(
       [compressed],
       `${file.name.replace(/\.[^/.]+$/, "")}.webp`,
-      { type: "image/webp", lastModified: Date.now() }
+      { type: "image/webp", lastModified: Date.now() },
     );
 
     setNewImage(webpFile);
@@ -131,7 +128,7 @@ function ManageFoodEntries() {
       !address.trim()
     ) {
       setErrorMsg(
-        "Please complete all required edit fields with a valid price."
+        "Please complete all required edit fields with a valid price.",
       );
       return;
     }
@@ -159,21 +156,17 @@ function ManageFoodEntries() {
       await loadEntries();
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Failed to update food entry."
+        err instanceof Error ? err.message : "Failed to update food entry.",
       );
     } finally {
       setSavingEdit(false);
     }
   };
 
-  const handleDeleteEntry = async (entry: FoodEntry) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${entry.food_name}"? This will also remove its image and trial confirmations.`
-    );
+  const handleDeleteEntry = async () => {
+    if (!entryToDelete) return;
 
-    if (!confirmed) return;
+    const entry = entryToDelete;
 
     try {
       setDeletingId(entry.id);
@@ -182,16 +175,13 @@ function ManageFoodEntries() {
 
       await deleteFoodEntry(entry.id);
 
-      setEntries((prev) =>
-        prev.filter((item) => item.id !== entry.id)
-      );
+      setEntries((prev) => prev.filter((item) => item.id !== entry.id));
 
       setStatusMsg(`"${entry.food_name}" was deleted.`);
+      setEntryToDelete(null);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Failed to delete food entry."
+        err instanceof Error ? err.message : "Failed to delete food entry.",
       );
     } finally {
       setDeletingId(null);
@@ -210,9 +200,7 @@ function ManageFoodEntries() {
       await loadEntries();
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Failed to approve food entry."
+        err instanceof Error ? err.message : "Failed to approve food entry.",
       );
     } finally {
       setReviewingId(null);
@@ -221,7 +209,7 @@ function ManageFoodEntries() {
 
   const handleReject = async (
     id: number,
-    rejectionData: RejectFoodEntryFormData
+    rejectionData: RejectFoodEntryFormData,
   ) => {
     try {
       setReviewingId(id);
@@ -234,18 +222,14 @@ function ManageFoodEntries() {
       await loadEntries();
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : "Failed to reject food entry."
+        err instanceof Error ? err.message : "Failed to reject food entry.",
       );
     } finally {
       setReviewingId(null);
     }
   };
 
-  const pendingEntries = entries.filter(
-    (entry) => entry.status === "pending"
-  );
+  const pendingEntries = entries.filter((entry) => entry.status === "pending");
 
   return (
     <section className="page-container browse-page">
@@ -354,9 +338,7 @@ function ManageFoodEntries() {
               id="editImage"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(e) =>
-                void handleEditImageChange(e.target.files?.[0])
-              }
+              onChange={(e) => void handleEditImageChange(e.target.files?.[0])}
             />
           </div>
 
@@ -435,12 +417,28 @@ function ManageFoodEntries() {
               food_entry={entry}
               variant="manage"
               onEdit={handleStartEdit}
-              onDelete={handleDeleteEntry}
+              onDelete={() => setEntryToDelete(entry)}
               isDeleting={deletingId === entry.id}
             />
           ))}
         </div>
       )}
+
+      <ConfirmationModal
+        isOpen={entryToDelete !== null}
+        title="Delete Food Entry?"
+        message={
+          entryToDelete
+            ? `Are you sure you want to delete "${entryToDelete.food_name}"? This will also remove its image and trial confirmations.`
+            : ""
+        }
+        confirmText="Delete"
+        cancelText="Cancel"
+        isLoading={deletingId !== null}
+        loadingText="Deleting..."
+        onConfirm={handleDeleteEntry}
+        onCancel={() => setEntryToDelete(null)}
+      />
     </section>
   );
 }

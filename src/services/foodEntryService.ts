@@ -293,6 +293,7 @@ export async function updateFoodEntry(
     const payload: FoodEntryUpdate = {
         ...updates,
         status: "pending",
+        updated_at: new Date().toISOString(),
     };
 
     const { error: updateError } = await supabase

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Routes,
@@ -15,6 +14,7 @@ import { getUserProfile } from "./services/profileService";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import Footer from "./components/Footer";
+import ConfirmationModal from "./components/ConfirmationModal";
 
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
@@ -33,11 +33,14 @@ function App() {
   const [role, setRole] = useState<UserRole | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // Hide sidebar on guest-accessible landing and authentication pages.
   const hideSidebar =
     role === null &&
-    ["/", "/login", "/register", "/about", "/contact", "/browse-food"].includes(location.pathname);
+    ["/", "/login", "/register", "/about", "/contact", "/browse-food"].includes(
+      location.pathname,
+    );
 
   useEffect(() => {
     let active = true;
@@ -116,17 +119,25 @@ function App() {
   }, []);
 
   const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut();
+    setLoggingOut(true);
 
-    if (error) {
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        console.error("Logout error:", error);
+        return;
+      }
+
+      setRole(null);
+      setProfile(null);
+
+      navigate("/", { replace: true });
+    } catch (error) {
       console.error("Logout error:", error);
-      return;
+    } finally {
+      setLoggingOut(false);
     }
-
-    setRole(null);
-    setProfile(null);
-
-    navigate("/", { replace: true });
   };
 
   if (loading) {
@@ -135,11 +146,15 @@ function App() {
 
   return (
     <>
+      <ConfirmationModal
+        isOpen={loggingOut}
+        variant="loading"
+        title="Logging Out"
+        message="Please wait while we safely log you out."
+      />
       <Navbar role={role} />
 
-      <div
-        className={`sidebar-layout ${hideSidebar ? "no-sidebar" : ""}`}
-      >
+      <div className={`sidebar-layout ${hideSidebar ? "no-sidebar" : ""}`}>
         {!hideSidebar && (
           <Sidebar
             role={role}

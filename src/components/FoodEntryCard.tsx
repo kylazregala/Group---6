@@ -155,7 +155,9 @@ function ModerationCard({
   "food_entry" | "onApprove" | "onReject" | "isReviewing"
 >) {
   const [decision, setDecision] = useState<"approve" | "reject" | null>(null);
-  const [rejectionReason, setRejectionReason] = useState("");
+  const [rejectionReason, setRejectionReason] = useState<RejectionReason | "">(
+    "",
+  );
   const [otherNote, setOtherNote] = useState("");
 
   const handleSubmit = () => {
@@ -164,6 +166,8 @@ function ModerationCard({
     if (decision === "approve") {
       onApprove?.(food_entry.id);
     } else {
+      if (rejectionReason === "") return;
+
       onReject?.(food_entry.id, {
         rejection_reason: rejectionReason,
         rejection_others_note: otherNote,
@@ -241,7 +245,7 @@ function ModerationCard({
               id={`reason-${food_entry.id}`}
               value={rejectionReason}
               onChange={(event) =>
-                setRejectionReason(event.target.value as RejectionReason)
+                setRejectionReason(event.target.value as RejectionReason | "")
               }
               disabled={decision !== "reject" || isReviewing}
             >
@@ -274,6 +278,9 @@ function ModerationCard({
           )}
 
           <button
+            type="button"
+            className="tried-button"
+            onClick={handleSubmit}
             disabled={
               isReviewing ||
               decision === null ||

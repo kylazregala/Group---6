@@ -25,10 +25,18 @@ function AdminDashboard() {
     fetchEntries();
   }, []);
 
-  const pendingEntries = entries.filter((entry) => entry.status === "pending");
+  const pendingEntries = entries
+  .filter((entry) => entry.status === "pending")
+  .sort(
+    (a, b) =>
+      new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+  );
 
-  const approvedEntries = entries.filter(
-    (entry) => entry.status === "approved",
+const approvedEntries = entries
+  .filter((entry) => entry.status === "approved")
+  .sort(
+    (a, b) =>
+      new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
   );
 
   return (
@@ -102,7 +110,7 @@ function AdminDashboard() {
                           <td>{entry.location_category}</td>
                           <td>{entry.username}</td>
                           <td>
-                            {new Date(entry.created_at).toLocaleString()}
+                            {new Date(entry.updated_at).toLocaleString()}
                           </td>
                           <td>
                             <span className="pending-badge">Pending</span>

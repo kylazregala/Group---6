@@ -3,6 +3,7 @@
    KAONTA - GLOBAL STYLES
 ===================================== */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+@import "./styles/ConfirmationModal";
 @import "./styles/home.css";
 @import "./styles/studentfavorites.css";
 @import "./styles/ModerateCard.css";

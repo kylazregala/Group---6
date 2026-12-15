@@ -1,13 +1,9 @@
-
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import {
-  Link,
-  useNavigate,
-  useLocation,
-} from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 import { loginUser } from "../services/loginService";
 import type { LoginFormData } from "../types";
+import  ConfirmationModal  from "../components/ConfirmationModal";
 import PasswordVisibilityToggle from "../components/PasswordVisibilityToggle";
 
 function Login() {
@@ -26,9 +22,7 @@ function Login() {
 
   // Receive successful registration notification.
   useEffect(() => {
-    const state = location.state as
-      | { registrationSuccess?: boolean }
-      | null;
+    const state = location.state as { registrationSuccess?: boolean } | null;
 
     if (state?.registrationSuccess) {
       window.scrollTo({
@@ -100,6 +94,12 @@ function Login() {
 
   return (
     <main className="auth-container">
+      <ConfirmationModal
+        isOpen={loading}
+        variant="loading"
+        title="Logging In..."
+        message="Please wait while we verify your account."
+      />
       <div className="auth-card">
         {/* Registration Success Popup */}
         {successNotification && (
@@ -193,8 +193,7 @@ function Login() {
         </form>
 
         <p className="auth-switch">
-          Don&apos;t have an account?{" "}
-          <Link to="/register">Register here</Link>
+          Don&apos;t have an account? <Link to="/register">Register here</Link>
         </p>
       </div>
     </main>
