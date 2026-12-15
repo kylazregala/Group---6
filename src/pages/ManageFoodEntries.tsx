@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import imageCompression from "browser-image-compression";
-import FoodEntryCard from "../components/FoodEntryCard";
+import FoodEntryList from "../components/FoodEntryList";
 import ConfirmationModal from "../components/ConfirmationModal";
 import { supabase } from "../lib/supabaseClient";
 import {
@@ -382,46 +382,28 @@ function ManageFoodEntries() {
 
       {loading ? (
         <p>Loading food entries...</p>
-      ) : isAdmin ? (
-        pendingEntries.length === 0 ? (
-          <div className="browse-empty-state">
-            <span>🍽️</span>
-            <h3>No pending entries</h3>
-            <p>There are currently no food submissions waiting for review.</p>
-          </div>
-        ) : (
-          <div className="food-grid">
-            {pendingEntries.map((entry) => (
-              <FoodEntryCard
-                key={entry.id}
-                food_entry={entry}
-                variant="moderate"
-                onApprove={handleApprove}
-                onReject={handleReject}
-                isReviewing={reviewingId === entry.id}
-              />
-            ))}
-          </div>
-        )
-      ) : entries.length === 0 ? (
-        <div className="browse-empty-state">
-          <span>🍽️</span>
-          <h3>No food entries yet</h3>
-          <p>You have not submitted any food entries yet.</p>
-        </div>
       ) : (
-        <div className="food-grid">
-          {entries.map((entry) => (
-            <FoodEntryCard
-              key={entry.id}
-              food_entry={entry}
-              variant="manage"
-              onEdit={handleStartEdit}
-              onDelete={() => setEntryToDelete(entry)}
-              isDeleting={deletingId === entry.id}
-            />
-          ))}
-        </div>
+        <FoodEntryList
+          entries={isAdmin ? pendingEntries : entries}
+          variant={isAdmin ? "moderate" : "manage"}
+          emptyState={
+            <div className="browse-empty-state">
+              <span>🍽️</span>
+              <h3>{isAdmin ? "No pending entries" : "No food entries yet"}</h3>
+              <p>
+                {isAdmin
+                  ? "There are currently no food submissions waiting for review."
+                  : "You have not submitted any food entries yet."}
+              </p>
+            </div>
+          }
+          onApprove={handleApprove}
+          onReject={handleReject}
+          reviewingId={reviewingId}
+          onEdit={handleStartEdit}
+          onDelete={(entry) => setEntryToDelete(entry)}
+          deletingId={deletingId}
+        />
       )}
 
       <ConfirmationModal

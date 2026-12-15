@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import FoodEntryCard from "../components/FoodEntryCard";
+import FoodEntryList from "../components/FoodEntryList";
 import { getFoodEntries } from "../services/foodEntryService";
 import { addFoodTrial } from "../services/foodTrialService";
 import { removeFoodTrial } from "../services/foodTrialService";
@@ -240,26 +240,23 @@ function Explore() {
           <div className="browse-empty-state">
             <h3>{error}</h3>
           </div>
-        ) : filteredFoods.length > 0 ? (
-          <div className="food-grid">
-            {filteredFoods.map((food) => (
-              <FoodEntryCard
-                key={food.id}
-                food_entry={food}
-                variant="browse"
-                onConfirm={handleConfirm}
-              />
-            ))}
-          </div>
         ) : (
-          <div className="browse-empty-state">
-            <span>🍜</span>
-            <h3>No food entries found</h3>
-            <p>Try changing your search or adjusting your filters.</p>
-            <button type="button" onClick={clearFilters}>
-              Clear Filters
-            </button>
-          </div>
+          <FoodEntryList
+            entries={filteredFoods}
+            variant="browse"
+            resetKey={`${search}|${maxBudget}|${foodCategory}|${locationCategory}`}
+            emptyState={
+              <div className="browse-empty-state">
+                <span>🍜</span>
+                <h3>No food entries found</h3>
+                <p>Try changing your search or adjusting your filters.</p>
+                <button type="button" onClick={clearFilters}>
+                  Clear Filters
+                </button>
+              </div>
+            }
+            onConfirm={handleConfirm}
+          />
         )}
       </section>
     </main>
