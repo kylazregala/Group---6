@@ -1,16 +1,16 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import FoodEntryList from "../components/FoodEntryList";
+import FoodFilters from "../components/Explore/FoodFilters";
+import FoodResults from "../components/Explore/FoodResults";
 import { getFoodEntries } from "../services/foodEntryService";
-import { addFoodTrial } from "../services/foodTrialService";
-import { removeFoodTrial } from "../services/foodTrialService";
+import { addFoodTrial, removeFoodTrial } from "../services/foodTrialService";
 import { isUserAuthenticated } from "../services/authService";
 import type { FoodEntry } from "../types";
-import { FOOD_CATEGORIES } from "../types";
-import { LOCATION_CATEGORIES } from "../types";
 
 function Explore() {
   const navigate = useNavigate();
+
   const [foods, setFoods] = useState<FoodEntry[]>([]);
   const [search, setSearch] = useState("");
   const [maxBudget, setMaxBudget] = useState("");
@@ -109,7 +109,8 @@ function Explore() {
         .toLowerCase()
         .includes(search.toLowerCase());
 
-      const matchesBudget = maxBudget === "" || food.price <= Number(maxBudget);
+      const matchesBudget =
+        maxBudget === "" || food.price <= Number(maxBudget);
 
       const matchesFoodCategory =
         foodCategory === "All Food Categories" ||
@@ -128,6 +129,7 @@ function Explore() {
     });
   }, [foods, search, maxBudget, foodCategory, locationCategory]);
 
+  // Clear all filters
   const clearFilters = () => {
     setSearch("");
     setMaxBudget("");
@@ -148,117 +150,26 @@ function Explore() {
         </p>
       </section>
 
-      <section className="browse-filter">
-        <div className="filter-group search-group">
-          <label htmlFor="food-search">Search Food</label>
+      <FoodFilters
+        search={search}
+        setSearch={setSearch}
+        maxBudget={maxBudget}
+        setMaxBudget={setMaxBudget}
+        foodCategory={foodCategory}
+        setFoodCategory={setFoodCategory}
+        locationCategory={locationCategory}
+        setLocationCategory={setLocationCategory}
+        onClear={clearFilters}
+      />
 
-          <div className="search-input-wrapper">
-            <span>🔍</span>
-            <input
-              id="food-search"
-              type="search"
-              placeholder="Search by food name..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="filter-group">
-          <label htmlFor="max-budget">Maximum Budget (₱)</label>
-
-          <input
-            id="max-budget"
-            type="number"
-            min="0"
-            placeholder="Enter your budget"
-            value={maxBudget}
-            onChange={(e) => setMaxBudget(e.target.value)}
-          />
-        </div>
-
-        <div className="filter-group">
-          <label htmlFor="food-category">Food Category</label>
-
-          <select
-            id="food-category"
-            value={foodCategory}
-            onChange={(e) => setFoodCategory(e.target.value)}
-          >
-            <option>All Food Categories</option>
-
-            {FOOD_CATEGORIES.map((foodCategory) => (
-              <option key={foodCategory} value={foodCategory}>
-                {foodCategory}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="filter-group">
-          <label htmlFor="location-category">Location Category</label>
-
-          <select
-            id="location-category"
-            value={locationCategory}
-            onChange={(e) => setLocationCategory(e.target.value)}
-          >
-            <option>All Location Categories</option>
-
-            {LOCATION_CATEGORIES.map((locationCategory) => (
-              <option key={locationCategory} value={locationCategory}>
-                {locationCategory}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <button
-          type="button"
-          className="clear-filter-button"
-          onClick={clearFilters}
-        >
-          Clear Filters
-        </button>
-      </section>
-
-      <section className="food-list-section">
-        <div className="food-list-heading">
-          <div>
-            <h2>Food Entries</h2>
-            <p>Explore food shared by fellow students.</p>
-          </div>
-
-          {!loading && !error && (
-            <span className="food-results">{filteredFoods.length} results</span>
-          )}
-        </div>
-
-        {loading ? (
-          <p>Loading food entries...</p>
-        ) : error ? (
-          <div className="browse-empty-state">
-            <h3>{error}</h3>
-          </div>
-        ) : (
-          <FoodEntryList
-            entries={filteredFoods}
-            variant="browse"
-            resetKey={`${search}|${maxBudget}|${foodCategory}|${locationCategory}`}
-            emptyState={
-              <div className="browse-empty-state">
-                <span>🍜</span>
-                <h3>No food entries found</h3>
-                <p>Try changing your search or adjusting your filters.</p>
-                <button type="button" onClick={clearFilters}>
-                  Clear Filters
-                </button>
-              </div>
-            }
-            onConfirm={handleConfirm}
-          />
-        )}
-      </section>
+      <FoodResults
+        foods={filteredFoods}
+        loading={loading}
+        error={error}
+        onConfirm={handleConfirm}
+        onClear={clearFilters}
+        resetKey={`${search}|${maxBudget}|${foodCategory}|${locationCategory}`}
+      />
     </main>
   );
 }
