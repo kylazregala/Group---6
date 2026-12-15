@@ -130,7 +130,7 @@ function Login() {
 
         <p>Access your account to discover affordable food.</p>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} aria-busy={loading}>
           {/* Email */}
           <label htmlFor="email">Email Address</label>
 
