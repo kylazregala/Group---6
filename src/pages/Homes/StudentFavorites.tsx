@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import type { FoodEntry } from "../../types";
@@ -8,6 +7,9 @@ function StudentFavorites() {
   const [topFoods, setTopFoods] = useState<FoodEntry[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadingFoods, setLoadingFoods] = useState(false);
+  const [imageStatus, setImageStatus] = useState<
+    "loading" | "loaded" | "error"
+  >("loading");
 
   useEffect(() => {
     async function loadTopFoods() {
@@ -36,6 +38,10 @@ function StudentFavorites() {
 
   const currentFood = topFoods[currentIndex];
 
+  useEffect(() => {
+    setImageStatus("loading");
+  }, [currentFood?.image_url]);
+
   return (
     <section className="top-food-section" style={{ marginBottom: "28px" }}>
       <div className="section-heading">
@@ -50,9 +56,7 @@ function StudentFavorites() {
       {loadingFoods ? (
         <p className="top-food-message">Loading student favorites...</p>
       ) : topFoods.length === 0 ? (
-        <p className="top-food-message">
-          No student favorites available yet.
-        </p>
+        <p className="top-food-message">No student favorites available yet.</p>
       ) : (
         <div className="top-food-carousel">
           <button
@@ -64,13 +68,32 @@ function StudentFavorites() {
             &#10094;
           </button>
 
-          <article className="top-food-card">
+          <article key={currentFood.id} className="top-food-card">
             <div className="top-food-image">
               {currentFood.image_url ? (
-                <img
-                  src={currentFood.image_url}
-                  alt={currentFood.food_name}
-                />
+                <>
+                  {imageStatus === "loading" && (
+                    <div className="top-food-image-skeleton skeleton" />
+                  )}
+
+                  {imageStatus === "error" ? (
+                    <div className="top-food-no-image">Image unavailable</div>
+                  ) : (
+                    <img
+                      src={currentFood.image_url}
+                      alt={currentFood.food_name}
+                      className={imageStatus === "loaded" ? "loaded" : ""}
+                      onLoad={() => setImageStatus("loaded")}
+                      onError={() => {
+                        console.error(
+                          "Unable to load image:",
+                          currentFood.image_url,
+                        );
+                        setImageStatus("error");
+                      }}
+                    />
+                  )}
+                </>
               ) : (
                 <div className="top-food-no-image">No image available</div>
               )}
@@ -87,9 +110,7 @@ function StudentFavorites() {
 
               <h3>{currentFood.food_name}</h3>
 
-              <p className="top-food-price">
-                ₱{currentFood.price.toFixed(2)}
-              </p>
+              <p className="top-food-price">₱{currentFood.price.toFixed(2)}</p>
 
               <p>{currentFood.location_category}</p>
 
