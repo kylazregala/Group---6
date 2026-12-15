@@ -134,6 +134,7 @@ function Login() {
             value={formData.email}
             onChange={handleChange}
             autoComplete="email"
+            autoFocus
             disabled={loading}
             required
           />
