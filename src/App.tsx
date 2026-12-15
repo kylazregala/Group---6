@@ -70,7 +70,10 @@ function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // Token refreshes do not require reloading the user's profile.
+      if (event === "TOKEN_REFRESHED") return;
+
       const requestId = ++authCheckId;
 
       if (!session?.user) {
@@ -80,7 +83,6 @@ function App() {
         return;
       }
 
-      setLoading(true);
       void getUserRole(session.user.id, requestId);
     });
 
