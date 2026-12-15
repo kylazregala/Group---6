@@ -412,7 +412,7 @@ function AddFoodEntry() {
           aria-live="polite"
         >
           <span className="notification-icon">
-            {messageType === "success" ? "✓" : "!"}
+            {messageType === "success" ? "✓" : ""}
           </span>
 
           <span className="notification-message">
