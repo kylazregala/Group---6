@@ -63,6 +63,7 @@ function Login() {
             value={formData.email}
             onChange={handleChange}
             autoComplete="email"
+            disabled={loading}
             required
           />
 
@@ -82,6 +83,7 @@ function Login() {
               value={formData.password}
               onChange={handleChange}
               autoComplete="current-password"
+              disabled={loading}
               style={{ paddingRight: "46px" }}
               required
             />
@@ -93,7 +95,11 @@ function Login() {
             />
           </div>
 
-          {error && <p className="error-message">{error}</p>}
+          {error && (
+            <p className="error-message" role="alert">
+           {error}
+           </p>
+          )}
 
           <button
             type="submit"

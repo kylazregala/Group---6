@@ -114,7 +114,7 @@ export type FoodEntryFormData = {
 
 export type RejectFoodEntryFormData = {
     rejection_reason: RejectionReason;
-    rejection_note: string;
+    rejection_others_note: string;
 };
 
 // ==========================================
@@ -147,7 +147,7 @@ export type FoodEntryModeration = {
     reviewed_by: string;
     reviewed_at: string;
     rejection_reason?: RejectionReason | null;
-    rejection_note?: string | null;
+    rejection_others_note?: string | null;
 };
 
 // ==========================================

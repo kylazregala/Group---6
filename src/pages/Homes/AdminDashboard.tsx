@@ -87,7 +87,7 @@ function AdminDashboard() {
                       <th>Category</th>
                       <th>Location</th>
                       <th>Submitted By</th>
-                      <th>Submission Date</th>
+                      <th>Submission Date/Time</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -102,7 +102,7 @@ function AdminDashboard() {
                           <td>{entry.location_category}</td>
                           <td>{entry.username}</td>
                           <td>
-                            {new Date(entry.created_at).toLocaleDateString()}
+                            {new Date(entry.created_at).toLocaleString()}
                           </td>
                           <td>
                             <span className="pending-badge">Pending</span>
@@ -142,7 +142,7 @@ function AdminDashboard() {
                       <th>Category</th>
                       <th>Location</th>
                       <th>Approved By</th>
-                      <th>Approval Date</th>
+                      <th>Approval Date/Time</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -158,7 +158,7 @@ function AdminDashboard() {
                           <td>{entry.reviewed_by ?? "N/A"}</td>
                           <td>
                             {entry.reviewed_at
-                              ? new Date(entry.reviewed_at).toLocaleDateString()
+                              ? new Date(entry.reviewed_at).toLocaleString()
                               : "N/A"}
                           </td>
                           <td>
@@ -177,8 +177,6 @@ function AdminDashboard() {
             </section>
           </>
         )}
-
-        <footer className="admin-footer">KaonTa Admin Dashboard</footer>
       </main>
     </div>
   );
