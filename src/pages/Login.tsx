@@ -186,7 +186,7 @@ function Login() {
           <button
             type="submit"
             className="primary-button full-width"
-            disabled={loading}
+            disabled={loading || !formData.email || !formData.password}
           >
             {loading ? "Logging in..." : "Login"}
           </button>
