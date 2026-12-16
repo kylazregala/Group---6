@@ -231,10 +231,11 @@ function StudentFoodEntries({
 
           <div className="filter-group" style={{ gridColumn: "1 / -1" }}>
             <label htmlFor="editAddress">Descriptive Address</label>
-            <input
+            <textarea
               id="editAddress"
-              type="text"
               value={address}
+              rows={6}
+              cols={40}
               onChange={(e) => setAddress(e.target.value)}
               required
             />
@@ -260,7 +261,7 @@ function StudentFoodEntries({
             >
               {savingEdit
                 ? "Saving..."
-                : "Save Changes (Sets Entry to Pending Status)"}
+                : "Save Changes for Admin Review"}
             </button>
 
             <button
@@ -288,7 +289,7 @@ function StudentFoodEntries({
       </div>
 
       {loading ? (
-        <p>Loading food entries...</p>
+        <p className="info-message">Loading food entries...</p>
       ) : (
         <FoodEntryList
           entries={entries}
@@ -311,7 +312,7 @@ function StudentFoodEntries({
         title="Delete Food Entry?"
         message={
           entryToDelete
-            ? `Are you sure you want to delete "${entryToDelete.food_name}"? This will also remove its image and trial confirmations.`
+            ? `Are you sure you want to delete "${entryToDelete.food_name}"? This will also remove its trial counts.`
             : ""
         }
         confirmText="Delete"

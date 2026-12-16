@@ -4,11 +4,17 @@ import type { UserRole } from "../types";
 type SidebarProps = {
   role: UserRole | null;
   username: string | null;
+  isOpen: boolean;
 };
 
-function Sidebar({ role, username }: SidebarProps) {
+function Sidebar({ role, username, isOpen }: SidebarProps) {
   return (
-    <aside className="sidebar-wrapper">
+    <aside
+      id="app-sidebar"
+      className={`sidebar-wrapper ${
+        role !== null ? "mobile-drawer" : ""
+      } ${isOpen ? "is-open" : ""}`}
+    >
       <div
         className="sidebar-content"
         style={{

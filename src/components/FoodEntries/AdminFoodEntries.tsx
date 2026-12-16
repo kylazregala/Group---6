@@ -104,7 +104,7 @@ function AdminFoodEntries({
       </div>
 
       {loading ? (
-        <p>Loading food entries...</p>
+        <p className="info-message">Loading food entries...</p>
       ) : (
         <FoodEntryList
           entries={pendingEntries}

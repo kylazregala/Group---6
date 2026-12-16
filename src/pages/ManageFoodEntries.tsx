@@ -77,7 +77,7 @@ function ManageFoodEntries() {
       <Notification type="error" message={errorMsg} />
 
       {!roleLoaded ? (
-        <p>Loading food entries...</p>
+        <p className="info-message">Loading food entries...</p>
       ) : isAdmin ? (
         <AdminFoodEntries
           entries={entries}

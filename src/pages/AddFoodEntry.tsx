@@ -1,4 +1,3 @@
-
 import {
   useEffect,
   useRef,
@@ -37,8 +36,9 @@ function AddFoodEntry() {
   const [foodName, setFoodName] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState<FoodCategory | "">("");
-  const [locationCategory, setLocationCategory] =
-    useState<LocationCategory | "">("");
+  const [locationCategory, setLocationCategory] = useState<
+    LocationCategory | ""
+  >("");
   const [address, setAddress] = useState("");
 
   // =====================================
@@ -63,9 +63,7 @@ function AddFoodEntry() {
   // =====================================
 
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState<
-    "success" | "error" | ""
-  >("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "">("");
 
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -126,7 +124,7 @@ function AddFoodEntry() {
   const showNotification = (
     text: string,
     type: "success" | "error",
-    shouldScroll = false
+    shouldScroll = false,
   ) => {
     setMessage(text);
     setMessageType(type);
@@ -169,13 +167,19 @@ function AddFoodEntry() {
   // =====================================
 
   const validateAndSetImage = async (selectedFile: File) => {
+    if (image) {
+      showNotification(
+        "An image has already been uploaded. Please remove the current image before selecting another one.",
+        "error",
+        true,
+      );
+
+      return;
+    }
     clearNotification();
 
     if (!selectedFile.type.startsWith("image/")) {
-      showNotification(
-        "Please select a valid image file.",
-        "error"
-      );
+      showNotification("Please select a valid image file.", "error");
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -185,10 +189,7 @@ function AddFoodEntry() {
     }
 
     if (selectedFile.size > MAX_IMAGE_SIZE) {
-      showNotification(
-        "Image size must not exceed 5MB.",
-        "error"
-      );
+      showNotification("Image size must not exceed 5MB.", "error");
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -202,7 +203,7 @@ function AddFoodEntry() {
 
       const compressedFile = await imageCompression(
         selectedFile,
-        compressionOptions
+        compressionOptions,
       );
 
       const webpFile = new File(
@@ -211,21 +212,21 @@ function AddFoodEntry() {
         {
           type: "image/webp",
           lastModified: Date.now(),
-        }
+        },
       );
 
       setImage(webpFile);
 
       showNotification(
         "Image successfully compressed and converted to WebP.",
-        "success"
+        "success",
       );
     } catch (error) {
       console.error("Image compression error:", error);
 
       showNotification(
         "Unable to process this image. Please try another image.",
-        "error"
+        "error",
       );
     } finally {
       setIsCompressing(false);
@@ -240,9 +241,7 @@ function AddFoodEntry() {
   // IMAGE SELECTION
   // =====================================
 
-  const handleImageChange = (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
 
     if (selectedFile) {
@@ -317,9 +316,7 @@ function AddFoodEntry() {
   // SUBMIT FOOD ENTRY
   // =====================================
 
-  const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     clearNotification();
@@ -335,11 +332,7 @@ function AddFoodEntry() {
       !locationCategory ||
       !address.trim()
     ) {
-      showNotification(
-        "Please complete all required fields.",
-        "error",
-        true
-      );
+      showNotification("Please complete all required fields.", "error", true);
 
       return;
     }
@@ -350,7 +343,7 @@ function AddFoodEntry() {
       showNotification(
         "Please enter a valid cost greater than zero.",
         "error",
-        true
+        true,
       );
 
       return;
@@ -375,7 +368,7 @@ function AddFoodEntry() {
       showNotification(
         "Food entry successfully submitted for administrative review!",
         "success",
-        true
+        true,
       );
 
       console.log("Food entry successfully submitted.");
@@ -387,7 +380,7 @@ function AddFoodEntry() {
           ? error.message
           : "Something went wrong while submitting your food entry.",
         "error",
-        true
+        true,
       );
     } finally {
       setIsSubmitting(false);
@@ -400,7 +393,6 @@ function AddFoodEntry() {
 
   return (
     <main className="page-container add-food-page">
-
       {/* TOP POPUP NOTIFICATION */}
       {message && (
         <div
@@ -411,22 +403,16 @@ function AddFoodEntry() {
           role="status"
           aria-live="polite"
         >
-          <span className="notification-icon">
-            {messageType === "success" ? "✓" : ""}
-          </span>
+          <span className="notification-message">{message}</span>
 
-          <span className="notification-message">
-            {message}
-          </span>
-
-          <button
+          {/*<button
             type="button"
             className="notification-close"
             onClick={clearNotification}
             aria-label="Close notification"
           >
             ×
-          </button>
+          </button>*/}
         </div>
       )}
 
@@ -437,18 +423,13 @@ function AddFoodEntry() {
         <h1>Add Food Entry</h1>
 
         <p className="add-food-intro">
-          Help fellow CTU-Danao students discover affordable food
-          around campus. Submit a food entry for administrative review.
+          Help fellow CTU-Danao students discover affordable food around campus.
+          Submit a food entry for administrative review.
         </p>
       </div>
 
       {/* FOOD ENTRY FORM */}
-      <form
-        className="food-entry-form"
-        onSubmit={handleSubmit}
-        noValidate
-      >
-
+      <form className="food-entry-form" onSubmit={handleSubmit} noValidate>
         {/* FOOD NAME */}
         <div className="form-group">
           <label htmlFor="foodName">
@@ -521,9 +502,7 @@ function AddFoodEntry() {
             id="locationCategory"
             value={locationCategory}
             onChange={(event) =>
-              setLocationCategory(
-                event.target.value as LocationCategory | ""
-              )
+              setLocationCategory(event.target.value as LocationCategory | "")
             }
             required
             disabled={isSubmitting}
@@ -546,7 +525,7 @@ function AddFoodEntry() {
 
           <textarea
             id="address"
-            placeholder="Describe the location using nearby landmarks (e.g., near the basketball court or beside the sari-sari store)."
+            placeholder="Describe the location using nearby landmarks (e.g., first friend chicken shop from the left side of the alley leading to deca homes)."
             value={address}
             onChange={(event) => setAddress(event.target.value)}
             rows={4}
@@ -555,9 +534,7 @@ function AddFoodEntry() {
             disabled={isSubmitting}
           />
 
-          <small>
-            Use recognizable landmarks or nearby reference points.
-          </small>
+          <small>Use recognizable landmarks or nearby reference points.</small>
         </div>
 
         {/* FOOD IMAGE */}
@@ -567,23 +544,18 @@ function AddFoodEntry() {
           </label>
 
           <div
-            className={`image-upload-area ${
-              isDragging ? "drag-active" : ""
-            }`}
+            className={`image-upload-area ${isDragging ? "drag-active" : ""}`}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
           >
-            <div className="upload-icon">↑</div>
+            <div className="upload-icon">↓</div>
 
             <p>Drag and drop your food image here</p>
 
             <span>or</span>
 
-            <label
-              htmlFor="foodImage"
-              className="upload-button"
-            >
+            <label htmlFor="foodImage" className="upload-button">
               Choose Image
             </label>
 
@@ -594,23 +566,18 @@ function AddFoodEntry() {
               accept="image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
               hidden
-              disabled={isSubmitting || isCompressing}
+              disabled={isSubmitting || isCompressing || !!image}
             />
 
             <small>Maximum original image size: 5MB</small>
 
-            {isCompressing && (
-              <small>Compressing image, please wait...</small>
-            )}
+            {isCompressing && <small>Compressing image, please wait...</small>}
           </div>
 
           {/* IMAGE PREVIEW */}
           {image && imagePreview && (
             <div className="image-preview">
-              <img
-                src={imagePreview}
-                alt="Selected food preview"
-              />
+              <img src={imagePreview} alt="Selected food preview" />
 
               <div className="image-preview-info">
                 <p>{image.name}</p>
@@ -637,9 +604,8 @@ function AddFoodEntry() {
           <strong>Before submitting:</strong>
 
           <p>
-            Your food entry will be submitted for administrative
-            review. It will remain pending until an administrator
-            approves or rejects it.
+            Your food entry will be submitted for administrative review. It will
+            remain pending until an administrator approves or rejects it.
           </p>
         </div>
 
@@ -655,7 +621,6 @@ function AddFoodEntry() {
               ? "Processing Image..."
               : "Add Entry for Review"}
         </button>
-
       </form>
     </main>
   );

@@ -26,10 +26,9 @@ function FoodFilters({
 }: FoodFiltersProps) {
   return (
     <section className="browse-filter">
-      <div className="filter-group search-group">
+      <div className="filter-group">
         <label htmlFor="food-search">Search Food</label>
 
-        <div className="search-input-wrapper">
           <input
             id="food-search"
             type="search"
@@ -37,7 +36,6 @@ function FoodFilters({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-        </div>
       </div>
 
       <div className="filter-group">

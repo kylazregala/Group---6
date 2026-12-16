@@ -4,25 +4,141 @@
   gap: 20px;
 }
 
+
+/* =========================================
+   MODERATION CONTROLS
+========================================= */
+
 .moderation-controls {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 18px;
+  background: #fffdf9;
+  border: 1px solid #eee7dc;
+  border-radius: 12px;
 }
 
-.moderation-controls label {
-  display: block;
+.moderation-controls > p {
+  margin: 0;
+  color: #39342e;
+  font-size: 13px;
 }
 
-.moderation-controls select,
-.moderation-controls textarea {
-  width: 100%;
-  padding: 8px;
+.moderation-controls > p strong {
+  font-weight: 700;
+}
+
+/* Approve and Reject options */
+
+.moderation-controls > label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  color: #514a42;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.moderation-controls input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #b86b24;
+  cursor: pointer;
+}
+
+.moderation-controls input[type="radio"]:disabled {
+  cursor: not-allowed;
+}
+
+/* Rejection reason */
+
+.moderation-controls > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 5px;
 }
 
-.moderation-controls button:disabled {
+.moderation-controls > div label {
+  color: #39342e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.moderation-controls select {
+  width: 100%;
+  max-width: 350px;
+  min-height: 45px;
+  padding: 11px 13px;
+  color: #29251f;
+  background: #fff;
+  border: 1px solid #ded8ce;
+  border-radius: 9px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.moderation-controls select:hover:not(:disabled) {
+  border-color: #d5b18c;
+}
+
+.moderation-controls select:focus {
+  border-color: #b86b24;
+  box-shadow: 0 0 0 3px rgba(184, 107, 36, 0.12);
+}
+
+.moderation-controls select:disabled {
+  color: #aaa39a;
+  background: #f5f2ed;
+  cursor: not-allowed;
+}
+
+/* Keyboard accessibility */
+
+.moderation-controls input:focus-visible,
+.moderation-controls select:focus-visible {
+  outline: 3px solid rgba(184, 107, 36, 0.2);
+  outline-offset: 2px;
+}
+
+.moderation-controls .decision-option {
+  width: 100%;
+  padding: 8px 16px;
+  color: #514a42;
+  background: #fff;
+  border: 1px solid #ded8ce;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.moderation-controls .decision-option.selected {
+  color: #fff;
+  background: #b86b24;
+  border-color: #b86b24;
+}
+
+.moderation-controls .decision-option:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .moderation-controls {
+    padding: 15px;
+  }
+
+  .moderation-controls select {
+    max-width: 100%;
+  }
 }

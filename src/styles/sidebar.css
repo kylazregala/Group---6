@@ -115,4 +115,66 @@
     border-top: none;
     padding-top: 12px;
   }
+
+  /* Authenticated student/admin drawer */
+  .sidebar-wrapper.mobile-drawer {
+    position: fixed;
+    top: 78px;
+    left: 0;
+    bottom: 0;
+    width: min(280px, 85vw);
+    height: auto;
+    padding: 20px;
+    background: #fff;
+    border-right: 1px solid #eee8df;
+    border-bottom: none;
+    z-index: 30;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-wrapper.mobile-drawer.is-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-wrapper.mobile-drawer .sidebar-content {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-x: visible;
+    height: 100%;
+  }
+
+  .sidebar-wrapper.mobile-drawer .sidebar-content .register-button {
+    white-space: normal;
+  }
+
+  .sidebar-wrapper.mobile-drawer .sidebar-content .register-button:first-child {
+    margin-bottom: 12px;
+  }
+
+  .sidebar-wrapper.mobile-drawer .sidebar-content .register-button:last-child {
+    margin-top: auto;
+    border-top: 1px solid #eee8df;
+    padding-top: 16px;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    top: 78px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(100% - 78px);
+    padding: 0;
+    border: none;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 20;
+  }
+
+  .main-content {
+    width: 100%;
+    min-width: 0;
+  }
 }

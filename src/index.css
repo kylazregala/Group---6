@@ -37,6 +37,7 @@ a {
 
 button,
 input,
+textarea,
 select {
   font-family: inherit;
 }
@@ -49,6 +50,16 @@ button {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+.info-message {
+  padding: 15px;
+  color: #b86b24;
+  border-radius: 20px;
+
+  outline-width: 1px;
+  outline-style: groove;
+  outline-color: #b86b24;
 }
 
 
@@ -113,9 +124,81 @@ button {
   transition: background 0.2s ease;
 }
 
+.navbar .register-button {
+  border: none;
+  border-radius: 8px;
+}
+
 .navbar nav .register-button:hover {
   color: #fff;
   background: #96541b;
+}
+
+.navbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  border: 1px solid #eee8df;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.sidebar-toggle span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: #514a42;
+}
+
+@media (max-width: 768px) {
+  .sidebar-toggle {
+    display: flex;
+  }
+}
+
+/* GLOBAL TEXTAREA STYLING */
+
+textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  color: #29251f;
+  background: #fffdf9;
+  border: 1px solid #ded8ce;
+  border-radius: 9px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea::placeholder {
+  color: #aaa39a;
+}
+
+textarea:focus {
+  border-color: #b86b24;
+  box-shadow: 0 0 0 3px rgba(184, 107, 36, 0.12);
+}
+
+textarea:disabled {
+  color: #aaa39a;
+  background: #f5f2ed;
+  cursor: not-allowed;
 }
 
 /* =====================================
@@ -1662,4 +1745,29 @@ footer p {
   flex-shrink: 0;
   margin-top: 0;
   width: 100%;
+}
+
+.remove-image-btn {
+  min-height: 37px;
+  padding: 9px 13px;
+  color: #b34a37;
+  background: #fff3f0;
+  border: 1px solid #e8c7bf;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.remove-image-btn:hover:not(:disabled) {
+  color: #fff;
+  background: #b34a37;
+  border-color: #b34a37;
+}
+
+.remove-image-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

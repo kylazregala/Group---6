@@ -169,12 +169,6 @@ th {
   color: #267440;
 }
 
-.info-message {
-  padding: 15px;
-  background: #eaf2fc;
-  border-radius: 8px;
-}
-
 .error-message {
   padding: 15px;
   background: #ffe9e9;

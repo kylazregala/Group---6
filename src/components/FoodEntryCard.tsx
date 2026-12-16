@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import type { FoodEntryCardProps, RejectionReason } from "../types";
 import { REJECTION_REASON } from "../types";
@@ -25,10 +24,7 @@ function FoodEntryCard(props: FoodEntryCardProps) {
 // BROWSE FOOD ENTRY
 // ==========================================
 
-function BrowseCard({
-  food_entry,
-  onConfirm,
-}: FoodEntryCardProps) {
+function BrowseCard({ food_entry, onConfirm }: FoodEntryCardProps) {
   return (
     <article className="food-card">
       <div className="food-card-image">
@@ -242,54 +238,26 @@ function ModerationCard({
             <strong>Review this submission:</strong>
           </p>
 
-          <label>
-            <input
-              type="radio"
-              name={`decision-${food_entry.id}`}
-              value="approve"
-              checked={decision === "approve"}
-              onClick={(event) => {
-                if (decision === "approve") {
-                  event.preventDefault();
-                  handleDecisionChange("approve");
-                }
-              }}
-              onChange={() => {
-                if (decision !== "approve") {
-                  handleDecisionChange("approve");
-                }
-              }}
-              disabled={isReviewing}
-            />
+          <button
+            type="button"
+            className={`decision-option ${decision === "approve" ? "selected" : ""}`}
+            onClick={() => handleDecisionChange("approve")}
+            disabled={isReviewing}
+          >
             Approve
-          </label>
+          </button>
 
-          <label>
-            <input
-              type="radio"
-              name={`decision-${food_entry.id}`}
-              value="reject"
-              checked={decision === "reject"}
-              onClick={(event) => {
-                if (decision === "reject") {
-                  event.preventDefault();
-                  handleDecisionChange("reject");
-                }
-              }}
-              onChange={() => {
-                if (decision !== "reject") {
-                  handleDecisionChange("reject");
-                }
-              }}
-              disabled={isReviewing}
-            />
+          <button
+            type="button"
+            className={`decision-option ${decision === "reject" ? "selected" : ""}`}
+            onClick={() => handleDecisionChange("reject")}
+            disabled={isReviewing}
+          >
             Reject
-          </label>
+          </button>
 
           <div>
-            <label htmlFor={`reason-${food_entry.id}`}>
-              Rejection Reason:
-            </label>
+            <label htmlFor={`reason-${food_entry.id}`}>Rejection Reason:</label>
 
             <select
               id={`reason-${food_entry.id}`}

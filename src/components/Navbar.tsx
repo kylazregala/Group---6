@@ -2,13 +2,21 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import type { UserRole } from "../types";
 import ThemeToggle from "./ThemeToggle";
+import ConfirmationModal from "./ConfirmationModal";
 
 type NavbarProps = {
   role: UserRole | null;
   onLogout: () => Promise<void> | void;
+  isSidebarOpen: boolean;
+  onToggleSidebar: () => void;
 };
 
-function Navbar({ role, onLogout }: NavbarProps) {
+function Navbar({
+  role,
+  onLogout,
+  isSidebarOpen,
+  onToggleSidebar,
+}: NavbarProps) {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -34,22 +42,27 @@ function Navbar({ role, onLogout }: NavbarProps) {
             width: "100%",
           }}
         >
-          <Link
-            to="/"
-            className="brand"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              whiteSpace: "nowrap",
-              flexShrink: 0,
-            }}
-          >
-            <span className="brand-icon" aria-hidden="true">
-              🍴
-            </span>
-            <span className="brand-text">KaonTa</span>
-          </Link>
+          <div className="navbar-brand-group">
+            {role !== null && (
+              <button
+                type="button"
+                className="sidebar-toggle"
+                aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
+                aria-expanded={isSidebarOpen}
+                aria-controls="app-sidebar"
+                onClick={onToggleSidebar}
+              >
+                <span></span>
+                <span></span>
+                <span></span>
+              </button>
+            )}
+
+            <Link to="/" className="brand">
+              <span className="brand-icon">🍴</span>
+              <span className="brand-text">KaonTa</span>
+            </Link>
+          </div>
 
           {role === null ? (
             <nav className="nav-links" aria-label="Main navigation">
@@ -100,25 +113,12 @@ function Navbar({ role, onLogout }: NavbarProps) {
             <nav
               className="nav-links"
               aria-label="Account actions"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                marginLeft: "auto",
-                flexShrink: 0,
-                gap: "12px",
-              }}
             >
               <ThemeToggle />
               <button
                 type="button"
                 className="register-button"
                 onClick={() => setShowLogoutConfirm(true)}
-                style={{
-                  width: "auto",
-                  padding: "8px 18px",
-                  whiteSpace: "nowrap",
-                  cursor: "pointer",
-                }}
               >
                 Logout
               </button>
@@ -128,83 +128,17 @@ function Navbar({ role, onLogout }: NavbarProps) {
       </header>
 
       {/* LOGOUT CONFIRMATION MODAL */}
-      {showLogoutConfirm && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="logout-modal-title"
-          onClick={() => !loggingOut && setShowLogoutConfirm(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0, 0, 0, 0.45)",
-            display: "grid",
-            placeItems: "center",
-            padding: "16px",
-            zIndex: 999,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: "100%",
-              maxWidth: "380px",
-              background: "#ffffff",
-              borderRadius: "14px",
-              padding: "24px",
-              boxShadow: "0 12px 32px rgba(0, 0, 0, 0.18)",
-              textAlign: "center",
-            }}
-          >
-            <h3
-              id="logout-modal-title"
-              style={{ margin: "0 0 8px", fontSize: "20px" }}
-            >
-              Confirm Logout
-            </h3>
-            <p style={{ margin: "0 0 20px", fontSize: "14px", opacity: 0.8 }}>
-              Are you sure you want to log out of your KaonTa account?
-            </p>
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: "12px",
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setShowLogoutConfirm(false)}
-                disabled={loggingOut}
-                style={{
-                  padding: "10px 18px",
-                  borderRadius: "8px",
-                  border: "1px solid #d6cfc7",
-                  background: "#ffffff",
-                  cursor: "pointer",
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmLogout}
-                disabled={loggingOut}
-                className="register-button"
-                style={{
-                  width: "auto",
-                  padding: "10px 18px",
-                  borderRadius: "8px",
-                  cursor: "pointer",
-                }}
-              >
-                {loggingOut ? "Logging out..." : "Yes, Logout"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmationModal
+        isOpen={showLogoutConfirm}
+        title="Confirm Logout"
+        message="Are you sure you want to log out of your KaonTa account?"
+        confirmText="Yes, Logout"
+        cancelText="Cancel"
+        isLoading={loggingOut}
+        loadingText="Logging out..."
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </>
   );
 }

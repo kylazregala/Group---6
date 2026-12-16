@@ -34,6 +34,7 @@ function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Hide sidebar on guest-accessible landing and authentication pages.
   const hideSidebar =
@@ -41,6 +42,10 @@ function App() {
     ["/", "/login", "/register", "/about", "/contact", "/browse-food"].includes(
       location.pathname,
     );
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     let active = true;
@@ -143,7 +148,7 @@ function App() {
   };
 
   if (loading) {
-    return <p>Loading account...</p>;
+    return <p className="info-message">Loading account...</p>;
   }
 
   return (
@@ -154,14 +159,32 @@ function App() {
         title="Logging Out"
         message="Please wait while we safely log you out."
       />
-      <Navbar role={role} onLogout={handleLogout} />
+
+      <Navbar
+        role={role}
+        onLogout={handleLogout}
+        isSidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+      />
 
       <div className={`sidebar-layout ${hideSidebar ? "no-sidebar" : ""}`}>
         {!hideSidebar && (
-          <Sidebar
-            role={role}
-            username={profile?.username ?? null}
-          />
+          <>
+            <Sidebar
+              role={role}
+              username={profile?.username ?? null}
+              isOpen={sidebarOpen}
+            />
+
+            {role !== null && sidebarOpen && (
+              <button
+                type="button"
+                className="sidebar-overlay"
+                aria-label="Close sidebar"
+                onClick={() => setSidebarOpen(false)}
+              />
+            )}
+          </>
         )}
 
         <main className="main-content">
