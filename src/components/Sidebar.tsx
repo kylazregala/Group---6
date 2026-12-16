@@ -1,18 +1,21 @@
-import { NavLink } from "react-router-dom";
+
 import type { UserRole } from "../types";
+import GuestSidebar from "./Sidebars/GuestSidebar";
+import StudentSidebar from "./Sidebars/StudentSidebar";
+import AdminSidebar from "./Sidebars/AdminSidebar";
 
 type SidebarProps = {
   role: UserRole | null;
   username: string | null;
   isOpen: boolean;
+  onRequestLogout: () => void;
 };
 
-function Sidebar({ role, username, isOpen }: SidebarProps) {
+function Sidebar({ role, username, isOpen, onRequestLogout}: SidebarProps) {
   return (
     <aside
-      id="app-sidebar"
-      className={`sidebar-wrapper ${
-        role !== null ? "mobile-drawer" : ""
+      className={`sidebar-wrapper mobile-drawer ${
+        role === null ? "guest-mobile-drawer" : ""
       } ${isOpen ? "is-open" : ""}`}
     >
       <div
@@ -24,69 +27,14 @@ function Sidebar({ role, username, isOpen }: SidebarProps) {
           height: "auto",
         }}
       >
-        {/* GUEST */}
-        {role === null && (
-          <>
-            <NavLink to="/register" className="register-button">
-              Sign-up Now!
-            </NavLink>
-            <NavLink to="/browse-food" className="register-button">
-              Browse Food
-            </NavLink>
-          </>
-        )}
+        {role === null && <GuestSidebar />}
 
-        {/* STUDENT */}
         {role === "student" && (
-          <>
-            <NavLink to="/" className="register-button">
-              Hello, {username}!
-            </NavLink>
-            <NavLink to="/browse-food" className="register-button">
-              Browse Food
-            </NavLink>
-            <NavLink to="/add-food" className="register-button">
-              Add Food Entry
-            </NavLink>
-            <NavLink
-              to="/manage-food"
-              className="register-button"
-              style={{ marginTop: 0 }}
-            >
-              Manage Food Entries
-            </NavLink>
-          </>
+          <StudentSidebar username={username} onLogout={onRequestLogout} />
         )}
 
-        {/* ADMIN */}
         {role === "admin" && (
-          <>
-            <NavLink to="/admin-dashboard" className="register-button">
-              Hello, Admin {username}!
-            </NavLink>
-            <NavLink to="/browse-food" className="register-button">
-              Browse Food
-            </NavLink>
-            <NavLink
-              to="/manage-food"
-              className="register-button"
-              style={{ marginTop: 0 }}
-            >
-              Manage Food Entries
-            </NavLink>
-
-            <div className="sidebar-divider"></div>
-
-            <p className="sidebar-label">ADMIN PANEL</p>
-
-            <a href="/admin-dashboard#moderation" className="register-button">
-              Approve Entries
-            </a>
-
-            <a href="/admin-dashboard#approved" className="register-button">
-              Approved Entries
-            </a>
-          </>
+          <AdminSidebar username={username} onLogout={onRequestLogout} />
         )}
       </div>
     </aside>

@@ -62,18 +62,30 @@
   transform: translateY(-2px);
 }
 
-/* Push "Logout" to the very bottom of the sidebar */
-.sidebar-content .register-button:last-child {
+/* Push Logout to the bottom of the sidebar */
+/* Sidebar Logout Button */
+.sidebar-content .sidebar-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: auto;
-  color: #82796f;
-  border-top: 1px solid #eee8df;
-  border-radius: 0;
-  padding-top: 16px;
+  padding: 11px 20px;
+  color: #fff;
+  background: #b86b24;
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
 }
 
-.sidebar-content .register-button:last-child:hover {
-  background: transparent;
-  color: #b86b24;
+.sidebar-content .sidebar-logout:hover {
+  color: #fff;
+  background: #96541b;
+  box-shadow: none;
+  transform: none;
 }
 
 /* =====================================
@@ -153,11 +165,11 @@
     margin-bottom: 12px;
   }
 
-  .sidebar-wrapper.mobile-drawer .sidebar-content .register-button:last-child {
-    margin-top: auto;
-    border-top: 1px solid #eee8df;
-    padding-top: 16px;
-  }
+  .sidebar-wrapper.mobile-drawer .sidebar-content .sidebar-logout {
+  margin-top: auto;
+  border-top: none;
+  padding-top: 11px;
+}
 
   .sidebar-overlay {
     position: fixed;
@@ -177,4 +189,80 @@
     width: 100%;
     min-width: 0;
   }
+}
+
+/* Guest hamburger: hidden on desktop */
+.guest-sidebar-toggle {
+  display: none;
+}
+
+/* Guest sidebar: hidden on desktop */
+.guest-mobile-drawer {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Show guest hamburger */
+  .guest-sidebar-toggle {
+    display: flex;
+  }
+
+  /* Hide desktop guest navigation links */
+  .guest-nav-links > .nav-link,
+  .guest-nav-links > .nav-cta {
+    display: none;
+  }
+
+  /* Guest sidebar becomes a mobile drawer */
+  .guest-mobile-drawer {
+    display: flex;
+  }
+}
+
+/* Desktop */
+.mobile-logout {
+  display: none;
+}
+
+.desktop-logout {
+  display: block;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .desktop-logout {
+    display: none;
+  }
+
+  .mobile-logout {
+    display: block;
+  }
+}
+
+.mobile-logout {
+  display: none;
+}
+
+.desktop-logout {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .desktop-logout {
+    display: none;
+  }
+
+  .mobile-logout {
+    display: block;
+  }
+}
+
+.sidebar-content button.sidebar-logout,
+.sidebar-content button.sidebar-logout:hover,
+.sidebar-content button.sidebar-logout:focus,
+.sidebar-content button.sidebar-logout:active {
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  outline: none;
 }

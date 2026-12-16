@@ -24,7 +24,11 @@ function AdminSidebar({ username, onLogout }: AdminSidebarProps) {
         Approved Entries
       </NavLink>
 
-      <button type="button" className="register-button" onClick={onLogout}>
+      <button
+        type="button"
+        className="register-button mobile-logout"
+        onClick={onLogout}
+      >
         Logout
       </button>
     </>

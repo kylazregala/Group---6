@@ -26,7 +26,7 @@ function StudentSidebar({ username, onLogout }: StudentSidebarProps) {
 
       <button
         type="button"
-        className="register-button"
+        className="register-button mobile-logout"
         onClick={onLogout}
       >
         Logout

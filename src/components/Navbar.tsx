@@ -2,34 +2,20 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import type { UserRole } from "../types";
 import ThemeToggle from "./ThemeToggle";
-import ConfirmationModal from "./ConfirmationModal";
 
 type NavbarProps = {
   role: UserRole | null;
-  onLogout: () => Promise<void> | void;
   isSidebarOpen: boolean;
   onToggleSidebar: () => void;
+  onRequestLogout: () => void;
 };
 
 function Navbar({
   role,
-  onLogout,
   isSidebarOpen,
   onToggleSidebar,
+  onRequestLogout,
 }: NavbarProps) {
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-
-  const handleConfirmLogout = async () => {
-    try {
-      setLoggingOut(true);
-      await onLogout();
-      setShowLogoutConfirm(false);
-    } finally {
-      setLoggingOut(false);
-    }
-  };
-
   return (
     <>
       <header className="navbar">
@@ -43,20 +29,18 @@ function Navbar({
           }}
         >
           <div className="navbar-brand-group">
-            {role !== null && (
-              <button
-                type="button"
-                className="sidebar-toggle"
-                aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
-                aria-expanded={isSidebarOpen}
-                aria-controls="app-sidebar"
-                onClick={onToggleSidebar}
-              >
-                <span></span>
-                <span></span>
-                <span></span>
-              </button>
-            )}
+            <button
+              type="button"
+              className="sidebar-toggle"
+              aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
+              aria-expanded={isSidebarOpen}
+              aria-controls="app-sidebar"
+              onClick={onToggleSidebar}
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
 
             <Link to="/" className="brand">
               <span className="brand-icon">🍴</span>
@@ -65,7 +49,10 @@ function Navbar({
           </div>
 
           {role === null ? (
-            <nav className="nav-links" aria-label="Main navigation">
+            <nav
+              className="nav-links guest-nav-links"
+              aria-label="Main navigation"
+            >
               <NavLink
                 to="/"
                 end
@@ -110,15 +97,12 @@ function Navbar({
               <ThemeToggle />
             </nav>
           ) : (
-            <nav
-              className="nav-links"
-              aria-label="Account actions"
-            >
+            <nav className="nav-links" aria-label="Account actions">
               <ThemeToggle />
               <button
                 type="button"
-                className="register-button"
-                onClick={() => setShowLogoutConfirm(true)}
+                className="register-button desktop-logout"
+                onClick={onRequestLogout}
               >
                 Logout
               </button>
@@ -126,19 +110,6 @@ function Navbar({
           )}
         </div>
       </header>
-
-      {/* LOGOUT CONFIRMATION MODAL */}
-      <ConfirmationModal
-        isOpen={showLogoutConfirm}
-        title="Confirm Logout"
-        message="Are you sure you want to log out of your KaonTa account?"
-        confirmText="Yes, Logout"
-        cancelText="Cancel"
-        isLoading={loggingOut}
-        loadingText="Logging out..."
-        onConfirm={handleConfirmLogout}
-        onCancel={() => setShowLogoutConfirm(false)}
-      />
     </>
   );
 }

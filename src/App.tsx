@@ -33,8 +33,9 @@ function App() {
   const [role, setRole] = useState<UserRole | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loggingOut, setLoggingOut] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   // Hide sidebar on guest-accessible landing and authentication pages.
   const hideSidebar =
@@ -42,6 +43,10 @@ function App() {
     ["/", "/login", "/register", "/about", "/contact", "/browse-food"].includes(
       location.pathname,
     );
+
+  const handleRequestLogout = () => {
+    setShowLogoutConfirm(true);
+  };
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -147,33 +152,45 @@ function App() {
     }
   };
 
+  const handleConfirmLogout = async () => {
+    await handleLogout();
+    setShowLogoutConfirm(false);
+  };
+
   if (loading) {
     return <p className="info-message">Loading account...</p>;
   }
 
   return (
     <>
+      {/* LOGOUT CONFIRMATION MODAL */}
       <ConfirmationModal
-        isOpen={loggingOut}
-        variant="loading"
-        title="Logging Out"
-        message="Please wait while we safely log you out."
+        isOpen={showLogoutConfirm}
+        title="Confirm Logout"
+        message="Are you sure you want to log out of your KaonTa account?"
+        confirmText="Yes, Logout"
+        cancelText="Cancel"
+        isLoading={loggingOut}
+        loadingText="Logging out..."
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
       />
 
       <Navbar
         role={role}
-        onLogout={handleLogout}
         isSidebarOpen={sidebarOpen}
         onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        onRequestLogout={handleRequestLogout}
       />
 
       <div className={`sidebar-layout ${hideSidebar ? "no-sidebar" : ""}`}>
-        {!hideSidebar && (
+        {(!hideSidebar || role === null) && (
           <>
             <Sidebar
               role={role}
               username={profile?.username ?? null}
               isOpen={sidebarOpen}
+              onRequestLogout={handleRequestLogout}
             />
 
             {role !== null && sidebarOpen && (
