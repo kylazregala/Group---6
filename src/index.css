@@ -575,7 +575,7 @@ footer p {
   }
 
   .navbar {
-    padding: 16px 5%;
+        padding: 16px 5% 16px 2%;
   }
 
   .navbar nav {
