@@ -94,6 +94,7 @@ function Navbar({ role, onLogout }: NavbarProps) {
               >
                 Register
               </NavLink>
+              <ThemeToggle />
             </nav>
           ) : (
             <nav
