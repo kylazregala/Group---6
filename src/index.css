@@ -59,7 +59,7 @@ button {
 .navbar {
   width: 100%;
   min-height: 78px;
-  padding: 16px 7%;
+    padding: 16px 7% 16px 3%;
   display: flex;
   align-items: center;
   justify-content: space-between;
