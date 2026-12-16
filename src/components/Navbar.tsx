@@ -1,5 +1,4 @@
-import { NavLink, Link } from "react-router-dom";
-import { Utensils } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
 import type { UserRole } from "../types";
 
 type NavbarProps = {
@@ -8,39 +7,61 @@ type NavbarProps = {
 
 function Navbar({ role }: NavbarProps) {
   return (
-    <header
-      className="navbar"
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 100,
-      }}
-    >
-      <NavLink to="/" className="brand">
-        <Utensils size={25} />
-        <span>KaonTa</span>
-      </NavLink>
+    <header className="navbar">
+      <div className="navbar-inner">
+        <Link to="/" className="brand">
+          <span className="brand-icon" aria-hidden="true">
+            🍴
+          </span>
+          <span className="brand-text">KaonTa</span>
+        </Link>
 
-      <nav>
-        {role === null ? (
-          <>
-            <NavLink to="/">Home</NavLink>
-            <NavLink to="/about">About</NavLink>
-            <NavLink to="/contact">Contact</NavLink>
-            <Link to="/login" className="login-link">
+        {role === null && (
+          <nav className="nav-links" aria-label="Main navigation">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
+              Home
+            </NavLink>
+            <NavLink
+              to="/about"
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
+              About
+            </NavLink>
+            <NavLink
+              to="/contact"
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
+              Contact
+            </NavLink>
+            <NavLink
+              to="/login"
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
               Login
-            </Link>
-            <Link to="/register" className="register-button">
+            </NavLink>
+            <NavLink
+              to="/register"
+              className={({ isActive }) =>
+                isActive ? "nav-link nav-cta active" : "nav-link nav-cta"
+              }
+            >
               Register
-            </Link>
-          </>
-        ) : (
-          <>
-            <NavLink to="/">Dashboard</NavLink>
-            <NavLink to="/browse-food">Browse</NavLink>
-          </>
+            </NavLink>
+          </nav>
         )}
-      </nav>
+      </div>
     </header>
   );
 }
