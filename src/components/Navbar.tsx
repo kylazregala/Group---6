@@ -105,8 +105,10 @@ function Navbar({ role, onLogout }: NavbarProps) {
                 alignItems: "center",
                 marginLeft: "auto",
                 flexShrink: 0,
+                gap: "12px",
               }}
             >
+              <ThemeToggle />
               <button
                 type="button"
                 className="register-button"
