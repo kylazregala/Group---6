@@ -154,14 +154,13 @@ function App() {
         title="Logging Out"
         message="Please wait while we safely log you out."
       />
-      <Navbar role={role} />
+      <Navbar role={role} onLogout={handleLogout} />
 
       <div className={`sidebar-layout ${hideSidebar ? "no-sidebar" : ""}`}>
         {!hideSidebar && (
           <Sidebar
             role={role}
             username={profile?.username ?? null}
-            onLogout={handleLogout}
           />
         )}
 
