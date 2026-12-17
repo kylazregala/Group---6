@@ -1,11 +1,11 @@
+
 import { NavLink } from "react-router-dom";
 
 type StudentSidebarProps = {
   username: string | null;
-  onLogout: () => void;
 };
 
-function StudentSidebar({ username, onLogout }: StudentSidebarProps) {
+function StudentSidebar({ username }: StudentSidebarProps) {
   return (
     <>
       <NavLink to="/" className="register-button">
@@ -23,14 +23,6 @@ function StudentSidebar({ username, onLogout }: StudentSidebarProps) {
       <NavLink to="/manage-food" className="register-button">
         Manage Food Entries
       </NavLink>
-
-      <button
-        type="button"
-        className="register-button mobile-logout"
-        onClick={onLogout}
-      >
-        Logout
-      </button>
     </>
   );
 }
