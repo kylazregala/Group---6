@@ -35,7 +35,7 @@ function Navbar({
       <header className="navbar">
         <div className="navbar-inner">
 
-          {/* Mobile Hamburger - Left */}
+          {/* Mobile Hamburger */}
           <button
             type="button"
             className="sidebar-toggle"
@@ -55,9 +55,8 @@ function Navbar({
             <span className="brand-text">KaonTa</span>
           </Link>
 
-          {/* Desktop Navigation and Theme Toggle */}
+          {/* Desktop Navigation */}
           <div className="navbar-actions">
-
             <nav className="nav-links" aria-label="Main navigation">
               {navLinks.map((link) => (
                 <NavLink
@@ -85,7 +84,7 @@ function Navbar({
               )}
             </nav>
 
-            {/* Theme Toggle - Right */}
+            {/* Theme Toggle */}
             <div className="navbar-theme-toggle">
               <ThemeToggle />
             </div>
@@ -93,7 +92,7 @@ function Navbar({
         </div>
       </header>
 
-      {/* Mobile Sidebar */}
+      {/* Mobile Navigation */}
       <div
         className={`mobile-sidebar-overlay ${
           isSidebarOpen ? "show" : ""
@@ -108,7 +107,11 @@ function Navbar({
           aria-label="Mobile navigation"
         >
           <div className="mobile-sidebar-header">
-            <Link to="/" className="mobile-sidebar-brand" onClick={closeSidebar}>
+            <Link
+              to="/"
+              className="mobile-sidebar-brand"
+              onClick={closeSidebar}
+            >
               🍴 KaonTa
             </Link>
 
