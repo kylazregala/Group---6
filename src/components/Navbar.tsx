@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import type { UserRole } from "../types";
 import ThemeToggle from "./ThemeToggle";
