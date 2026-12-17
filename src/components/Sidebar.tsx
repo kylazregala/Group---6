@@ -1,8 +1,5 @@
-
+import { NavLink } from "react-router-dom";
 import type { UserRole } from "../types";
-import GuestSidebar from "./Sidebars/GuestSidebar";
-import StudentSidebar from "./Sidebars/StudentSidebar";
-import AdminSidebar from "./Sidebars/AdminSidebar";
 
 type SidebarProps = {
   role: UserRole | null;
@@ -11,31 +8,74 @@ type SidebarProps = {
   onRequestLogout: () => void;
 };
 
-function Sidebar({ role, username, isOpen, onRequestLogout}: SidebarProps) {
+type SidebarLink = {
+  to: string;
+  label: string;
+};
+
+function getLinks(role: UserRole | null): SidebarLink[] {
+  if (role === "student") {
+    return [
+      { to: "/browse-food", label: "Browse Food" },
+      { to: "/add-food", label: "Add Food Entry" },
+      { to: "/manage-food", label: "Manage Food Entries" },
+    ];
+  }
+
+  if (role === "admin") {
+    return [
+      { to: "/admin-dashboard", label: "Dashboard" },
+      { to: "/browse-food", label: "Browse Food" },
+      { to: "/manage-food", label: "Manage Food Entries" },
+    ];
+  }
+
+  return [];
+}
+
+function Sidebar({
+  role,
+  username,
+  isOpen,
+  onRequestLogout,
+}: SidebarProps) {
+  if (role !== "student" && role !== "admin") {
+    return null;
+  }
+
+  const links = getLinks(role);
+
   return (
     <aside
-      className={`sidebar-wrapper mobile-drawer ${
-        role === null ? "guest-mobile-drawer" : ""
-      } ${isOpen ? "is-open" : ""}`}
+      className={`sidebar-wrapper ${isOpen ? "is-open" : ""}`}
+      aria-label="Sidebar navigation"
     >
-      <div
-        className="sidebar-content"
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          height: "auto",
-        }}
-      >
-        {role === null && <GuestSidebar />}
+      <div className="sidebar-content">
+        <div className="sidebar-greeting">
+          Hello, {username ?? "there"}!
+        </div>
 
-        {role === "student" && (
-          <StudentSidebar username={username} onLogout={onRequestLogout} />
-        )}
+        <nav className="sidebar-nav">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) =>
+                `sidebar-link ${isActive ? "active" : ""}`
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
 
-        {role === "admin" && (
-          <AdminSidebar username={username} onLogout={onRequestLogout} />
-        )}
+        <button
+          type="button"
+          className="sidebar-logout-button"
+          onClick={onRequestLogout}
+        >
+          Logout
+        </button>
       </div>
     </aside>
   );

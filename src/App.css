@@ -435,3 +435,1185 @@
     font-size: 13px;
   }
 }
+
+/* =========================================
+   KAONTA HOME PAGE
+   ========================================= */
+
+.home-page {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 26px 2.4% 45px;
+  margin: 0 auto;
+  color: #29251f;
+}
+
+/* =========================================
+   HERO SECTION
+   ========================================= */
+
+.home-hero-wrapper {
+  width: 100%;
+}
+
+.home-hero {
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e9e3dc;
+  border-radius: 16px;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 35px;
+  align-items: center;
+  margin-bottom: 28px;
+  box-shadow: 0 2px 8px rgba(65, 45, 20, 0.025);
+}
+
+/* LEFT CONTENT */
+
+.home-hero-content {
+  min-width: 0;
+}
+
+.home-hero .hero-label {
+  display: inline-block;
+  color: #b87937;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.home-hero-content h1 {
+  color: #29251f;
+  font-size: clamp(27px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  margin: 8px 0 17px;
+}
+
+.home-hero-content h1 span {
+  color: #29251f;
+}
+
+.home-hero-content p {
+  color: #45403a;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 19px;
+  max-width: 550px;
+}
+
+/* HERO BUTTONS */
+
+.home-hero-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-hero-buttons a {
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 17px;
+  border-radius: 10px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.home-btn-primary {
+  background: #b86b24;
+  color: #ffffff;
+  border: 1px solid #b86b24;
+}
+
+.home-btn-primary:hover {
+  background: #99551c;
+  border-color: #99551c;
+  transform: translateY(-2px);
+}
+
+.home-btn-secondary {
+  background: #fffaf4;
+  color: #b86b24;
+  border: 1px solid #e6d1b9;
+}
+
+.home-btn-secondary:hover {
+  background: #f8eee1;
+  transform: translateY(-2px);
+}
+
+.home-btn-login {
+  background: #faf9f7;
+  color: #39342e;
+  border: 1px solid #e2ded8;
+}
+
+.home-btn-login:hover {
+  background: #f0ede8;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   HERO FOOD IMAGE
+   ========================================= */
+
+.home-hero-image-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #ece6dd;
+  background: #faf8f5;
+}
+
+.home-hero-image-card img {
+  display: block;
+  width: 100%;
+  height: 235px;
+  object-fit: cover;
+}
+
+.home-hero-image-caption {
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.home-hero-image-caption strong {
+  color: #29251f;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.home-hero-image-caption span {
+  color: #77716a;
+  font-size: 13px;
+}
+
+/* =========================================
+   QUICK ACTION CARDS
+   ========================================= */
+
+.home-quick-actions {
+  width: 100%;
+}
+
+.home-quick-actions-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.home-action-card {
+  min-width: 0;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e6dfd5;
+  border-radius: 14px;
+  padding: 22px 21px;
+  transition: 0.2s ease;
+}
+
+.home-action-card:hover {
+  border-color: #d9c2a8;
+  box-shadow: 0 5px 15px rgba(75, 48, 20, 0.05);
+  transform: translateY(-2px);
+}
+
+.home-action-card h3 {
+  color: #29251f;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0 0 9px;
+}
+
+.home-action-card p {
+  color: #45403a;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0 0 17px;
+}
+
+.home-action-card a {
+  display: inline-block;
+  color: #ad6b2c;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.home-action-card a:hover {
+  color: #874915;
+  text-decoration: underline;
+}
+
+.home-action-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* =========================================
+   HOME PAGE RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 900px) {
+  .home-hero {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    padding: 25px;
+  }
+
+  .home-hero-image-card img {
+    height: 210px;
+  }
+
+  .home-quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .home-page {
+    padding: 20px 15px 35px;
+  }
+
+  .home-hero {
+    grid-template-columns: 1fr;
+    padding: 22px 18px;
+    gap: 23px;
+    margin-bottom: 20px;
+  }
+
+  .home-hero .hero-label {
+    margin-bottom: 12px;
+  }
+
+  .home-hero-content h1 {
+    font-size: 29px;
+  }
+
+  .home-hero-content p {
+    font-size: 14px;
+  }
+
+  .home-hero-buttons {
+    gap: 9px;
+  }
+
+  .home-hero-buttons a {
+    min-height: 44px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  .home-hero-image-card img {
+    height: 210px;
+  }
+
+  .home-quick-actions-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .home-action-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .home-hero-buttons {
+    gap: 8px;
+  }
+
+  .home-hero-buttons a {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   KAONTA HOMEPAGE DESIGN
+   ========================================= */
+
+.home-page {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 26px 2.4% 45px;
+  margin: 0 auto;
+  color: #29251f;
+  background: #fffefa;
+}
+
+/* =========================================
+   HERO SECTION
+   ========================================= */
+
+.home-hero {
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 35px;
+
+  padding: 32px;
+  margin-bottom: 28px;
+
+  background: #ffffff;
+  border: 1px solid #e9e3dc;
+  border-radius: 16px;
+
+  box-shadow: 0 2px 8px rgba(65, 45, 20, 0.025);
+}
+
+.home-hero-content {
+  min-width: 0;
+}
+
+.home-hero .hero-label {
+  display: inline-block;
+  margin-bottom: 20px;
+
+  color: #b87937;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.home-hero-content h1 {
+  margin: 8px 0 17px;
+
+  color: #29251f;
+  font-size: clamp(27px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.home-hero-content p {
+  max-width: 550px;
+  margin: 0 0 19px;
+
+  color: #45403a;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   HERO BUTTONS
+   ========================================= */
+
+.home-hero-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-hero-buttons a {
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 17px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+
+  transition: all 0.2s ease;
+}
+
+.home-btn-primary {
+  background: #b86b24;
+  color: #ffffff;
+  border: 1px solid #b86b24;
+}
+
+.home-btn-primary:hover {
+  background: #99551c;
+  border-color: #99551c;
+  transform: translateY(-2px);
+}
+
+.home-btn-secondary {
+  background: #fffaf4;
+  color: #b86b24;
+  border: 1px solid #e6d1b9;
+}
+
+.home-btn-secondary:hover {
+  background: #f8eee1;
+  transform: translateY(-2px);
+}
+
+.home-btn-login {
+  background: #faf9f7;
+  color: #39342e;
+  border: 1px solid #e2ded8;
+}
+
+.home-btn-login:hover {
+  background: #f0ede8;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   HERO FOOD IMAGE
+   ========================================= */
+
+.home-hero-image-card {
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  background: #faf8f5;
+  border: 1px solid #ece6dd;
+  border-radius: 12px;
+}
+
+.home-hero-image-card img {
+  display: block;
+  width: 100%;
+  height: 235px;
+
+  object-fit: cover;
+  object-position: center;
+}
+
+.home-hero-image-caption {
+  min-height: 67px;
+  box-sizing: border-box;
+  padding: 12px 15px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.home-hero-image-caption strong {
+  color: #29251f;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.home-hero-image-caption span {
+  color: #77716a;
+  font-size: 13px;
+}
+
+/* =========================================
+   QUICK ACTION CARDS
+   ========================================= */
+
+.home-quick-actions-grid {
+  width: 100%;
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.home-action-card {
+  min-width: 0;
+  box-sizing: border-box;
+
+  padding: 22px 21px;
+
+  background: #ffffff;
+  border: 1px solid #e6dfd5;
+  border-radius: 14px;
+
+  transition: all 0.2s ease;
+}
+
+.home-action-card:hover {
+  border-color: #d9c2a8;
+  box-shadow: 0 5px 15px rgba(75, 48, 20, 0.05);
+  transform: translateY(-2px);
+}
+
+.home-action-card h3 {
+  margin: 0 0 9px;
+
+  color: #29251f;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.home-action-card p {
+  margin: 0 0 17px;
+
+  color: #45403a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.home-action-card a {
+  display: inline-block;
+
+  color: #ad6b2c;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition: color 0.2s ease;
+}
+
+.home-action-card a:hover {
+  color: #874915;
+  text-decoration: underline;
+}
+
+.home-action-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 900px) {
+  .home-hero {
+    gap: 22px;
+    padding: 25px;
+  }
+
+  .home-hero-image-card img {
+    height: 210px;
+  }
+
+  .home-quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 650px) {
+  .home-page {
+    padding: 20px 15px 35px;
+  }
+
+  .home-hero {
+    grid-template-columns: 1fr;
+    gap: 23px;
+
+    padding: 22px 18px;
+    margin-bottom: 20px;
+  }
+
+  .home-hero .hero-label {
+    margin-bottom: 12px;
+  }
+
+  .home-hero-content h1 {
+    font-size: 29px;
+  }
+
+  .home-hero-content p {
+    font-size: 14px;
+  }
+
+  .home-hero-buttons {
+    gap: 9px;
+  }
+
+  .home-hero-buttons a {
+    min-height: 44px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  .home-hero-image-card img {
+    height: 210px;
+  }
+
+  .home-quick-actions-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .home-action-card {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .home-hero-buttons {
+    gap: 8px;
+  }
+
+  .home-hero-buttons a {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+/* =====================================
+   KAONTA - APPLICATION LAYOUT
+===================================== */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+}
+
+#root {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-container {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.navbar {
+  flex-shrink: 0;
+}
+
+/* Main area is the scroll container; footer scrolls with the page */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.main-content > .page-content {
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.main-content > footer {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.home-page.student-dashboard {
+  width: 100%;
+  min-height: 100%;
+  height: auto;
+  overflow: visible;
+  padding-bottom: 40px;
+}
+
+.top-food-section {
+  width: 100%;
+  min-height: 650px;
+  height: auto;
+  overflow: visible;
+}
+
+.top-food-carousel {
+  overflow: visible;
+}
+
+/* =====================================
+   DASHBOARD LAYOUT (desktop)
+   Header on top, sidebar left, content right
+===================================== */
+
+.app-container.authenticated-app {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  grid-template-rows: 92px minmax(0, 1fr);
+  background: #fffefa;
+  color: #29251f;
+}
+
+/* ---------- Header ---------- */
+
+.authenticated-app > .navbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  height: 92px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-bottom: 1px solid #e9e5df;
+  z-index: 1000;
+}
+
+.authenticated-app > .navbar .navbar-inner {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 3.5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.authenticated-app .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.authenticated-app .brand-icon {
+  font-size: 27px;
+}
+
+.authenticated-app .brand-text {
+  color: #b86b24;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+/* Logout + theme toggle sit on the right */
+.authenticated-app .navbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.authenticated-app .desktop-logout {
+  min-width: 104px;
+  height: 51px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  background: #b86b24;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.authenticated-app .desktop-logout:hover {
+  background: #99551c;
+  color: #ffffff;
+}
+
+.authenticated-app .navbar-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hamburger only on mobile */
+.authenticated-app .sidebar-toggle {
+  display: none;
+}
+
+/* ---------- Sidebar ---------- */
+
+.authenticated-app .sidebar-wrapper {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 28px 23px;
+  overflow-y: auto;
+  background: #ffffff;
+  border-right: 1px solid #e9e5df;
+  z-index: 10;
+}
+
+.authenticated-app .sidebar-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+/* Orange box (not a button) */
+.authenticated-app .sidebar-greeting {
+  width: 100%;
+  min-height: 54px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: #b86b24;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  cursor: default;
+  user-select: none;
+}
+
+.authenticated-app .sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.authenticated-app .sidebar-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 10px 19px;
+  border-radius: 9px;
+  background: transparent;
+  color: #39342e;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.authenticated-app .sidebar-link:hover,
+.authenticated-app .sidebar-link.active {
+  background: #fff3e6;
+  color: #b86b24;
+}
+
+/* Outlined logout */
+.authenticated-app .sidebar-logout-button {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 10px 18px;
+  border: 1px solid #39342e;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #39342e;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.authenticated-app .sidebar-logout-button:hover {
+  background: #f8eee1;
+  border-color: #b86b24;
+}
+
+/* ---------- Content ---------- */
+
+.authenticated-app > .main-content {
+  grid-column: 2;
+  grid-row: 2;
+  height: 100%;
+  min-height: 0;
+  background: #fffefa;
+}
+
+/* =====================================
+   DASHBOARD LAYOUT (mobile / tablet)
+===================================== */
+
+@media (max-width: 850px) {
+  .app-container.authenticated-app {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .authenticated-app > .navbar {
+    height: 76px;
+    flex-shrink: 0;
+  }
+
+  .authenticated-app > .navbar .navbar-inner {
+    padding: 0 16px;
+  }
+
+  .authenticated-app .brand-text {
+    font-size: 23px;
+  }
+
+  .authenticated-app .brand-icon {
+    font-size: 23px;
+  }
+
+  .authenticated-app .navbar-actions {
+    gap: 12px;
+  }
+
+  .authenticated-app .desktop-logout {
+    min-width: auto;
+    height: 42px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .authenticated-app .sidebar-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    box-sizing: border-box;
+    border: 1px solid #e9e5df;
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: pointer;
+  }
+
+  .authenticated-app .sidebar-toggle span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #39342e;
+  }
+
+  /* Sidebar slides in over the content */
+  .authenticated-app .sidebar-wrapper {
+    position: fixed;
+    top: 76px;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 85vw);
+    height: auto;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+    box-shadow: 5px 0 20px rgba(0, 0, 0, 0.1);
+    z-index: 900;
+  }
+
+  .authenticated-app .sidebar-wrapper.is-open {
+    transform: translateX(0);
+  }
+
+  .authenticated-app > .main-content {
+    flex: 1;
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .authenticated-app .brand-text {
+    font-size: 20px;
+  }
+
+  .authenticated-app .desktop-logout {
+    padding: 0 10px;
+  }
+}
+
+/* =====================================
+   LOGIN / REGISTER
+===================================== */
+
+#root:has(.auth-container) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#root:has(.auth-container) .main-content {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+/* =====================================
+   FOOTER
+===================================== */
+
+.main-content > footer {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 40px;
+  padding: 32px 4% 28px;
+  background: #faf6ef;
+  border-top: 1px solid #e9e5df;
+  color: #6b645b;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.main-content > footer a {
+  color: #b86b24;
+  text-decoration: none;
+}
+
+.main-content > footer a:hover {
+  text-decoration: underline;
+}
+
+.main-content > footer :is(h2, h3, h4, strong) {
+  display: block;
+  margin: 0 0 8px;
+  color: #39342e;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.main-content > footer p {
+  margin: 4px 0;
+}
+/* =====================================
+   DESKTOP: no Logout button in the sidebar
+===================================== */
+
+@media (min-width: 851px) {
+  .authenticated-app .sidebar-logout-button {
+    display: none;
+  }
+}
+
+/* =====================================
+   MOBILE / TABLET
+   Navbar: hamburger left | logo center | theme toggle right
+   Sidebar: Logout button is shown
+===================================== */
+
+@media (max-width: 850px) {
+  /* Three-column header: left / center / right */
+  .authenticated-app > .navbar .navbar-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+  }
+
+  /* Left: hamburger */
+  .authenticated-app .sidebar-toggle {
+    justify-self: start;
+  }
+
+  /* Center: logo */
+  .authenticated-app .brand {
+    justify-self: center;
+  }
+
+  /* Right: only the theme toggle */
+  .authenticated-app .navbar-actions {
+    justify-self: end;
+    margin-left: 0;
+    gap: 0;
+  }
+
+  /* Hide the header Logout on mobile */
+  .authenticated-app .desktop-logout {
+    display: none;
+  }
+
+  /* Show the Logout button inside the sidebar */
+  .authenticated-app .sidebar-logout-button {
+    display: block;
+  }
+}
+/* =====================================
+   ADD FOOD: INLINE NOTIFICATION
+   Sits above "SHARE SOMETHING DELICIOUS"
+===================================== */
+
+.add-food-page .inline-notification {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 22px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: none;
+  animation: none;
+}
+
+.add-food-page .inline-notification.success {
+  background: #eaf7ee;
+  color: #16743b;
+  border: 1px solid #bce5c8;
+}
+
+.add-food-page .inline-notification.error {
+  background: #fff0ee;
+  color: #c52e20;
+  border: 1px solid #ffc7c0;
+}
+
+.add-food-page .inline-notification span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.add-food-page .inline-notification .notification-close {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.add-food-page .inline-notification .notification-close:hover {
+  opacity: 0.65;
+}

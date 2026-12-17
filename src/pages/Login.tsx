@@ -105,8 +105,10 @@ function Login() {
 
       if (role === "admin") {
         navigate("/admin-dashboard", { replace: true });
+      } else if (role === "student") {
+        navigate("/student-dashboard", { replace: true });
       } else {
-        navigate("/", { replace: true });
+        navigate("/guest-dashboard", { replace: true });
       }
     } catch (err) {
       console.error("Login error:", err);

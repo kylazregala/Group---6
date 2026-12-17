@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+
 import {
   Routes,
   Route,
@@ -11,20 +13,79 @@ import { supabase } from "./lib/supabaseClient";
 import type { UserRole, Profile } from "./types";
 import { getUserProfile } from "./services/profileService";
 
+// Layout components
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import Footer from "./components/Footer";
 import ConfirmationModal from "./components/ConfirmationModal";
 
+// Pages
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddFoodEntry from "./pages/AddFoodEntry";
 import ManageFoodEntries from "./pages/ManageFoodEntries";
-import AdminDashboard from "./components/Homes/AdminDashboard";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+
+// Dashboard components
+import StudentDashboard from "./components/Homes/StudentDashboard";
+import GuestDashboard from "./components/Homes/GuestDashboard";
+import AdminDashboard from "./components/Homes/AdminDashboard";
+
+// =========================================
+// DASHBOARD PATH
+// =========================================
+
+function getDashboardPath(role: UserRole | null): string {
+  switch (role) {
+    case "student":
+      return "/student-dashboard";
+    case "guest":
+      return "/guest-dashboard";
+    case "admin":
+      return "/admin-dashboard";
+    default:
+      return "/login";
+  }
+}
+
+// =========================================
+// PROTECTED ROUTE
+// =========================================
+
+type ProtectedRouteProps = {
+  role: UserRole | null;
+  allowedRoles: UserRole[];
+  loading: boolean;
+  children: ReactNode;
+};
+
+function ProtectedRoute({
+  role,
+  allowedRoles,
+  loading,
+  children,
+}: ProtectedRouteProps) {
+  if (loading) {
+    return <div className="info-message">Loading your dashboard...</div>;
+  }
+
+  if (role === null) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles.includes(role)) {
+    return <Navigate to={getDashboardPath(role)} replace />;
+  }
+
+  return <>{children}</>;
+}
+
+// =========================================
+// MAIN APP
+// =========================================
 
 function App() {
   const navigate = useNavigate();
@@ -32,97 +93,110 @@ function App() {
 
   const [role, setRole] = useState<UserRole | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+
   const [loading, setLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  // Hide sidebar on guest-accessible landing and authentication pages.
-  const hideSidebar =
-    role === null &&
-    ["/", "/login", "/register", "/about", "/contact", "/browse-food"].includes(
-      location.pathname,
-    );
-
-  const handleRequestLogout = () => {
-    setShowLogoutConfirm(true);
-  };
-
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname, location.hash]);
+  // =========================================
+  // AUTHENTICATION AND PROFILE
+  // =========================================
 
   useEffect(() => {
     let active = true;
-    let authCheckId = 0;
+    let requestId = 0;
 
-    async function getUserRole(userId: string, requestId: number) {
+    const loadUserProfile = async (userId: string) => {
+      const currentRequest = ++requestId;
+
       try {
-        const data = await getUserProfile(userId);
+        const userProfile = await getUserProfile(userId);
 
-        if (!active || requestId !== authCheckId) return;
+        if (!active || currentRequest !== requestId) {
+          return;
+        }
 
-        setProfile(data);
-        setRole(data.role);
+        setProfile(userProfile);
+        setRole(userProfile.role);
       } catch (error) {
-        if (!active || requestId !== authCheckId) return;
+        console.error("Error loading user profile:", error);
 
-        console.error("Unable to retrieve user profile:", error);
+        if (!active || currentRequest !== requestId) {
+          return;
+        }
 
-        setRole(null);
         setProfile(null);
+        setRole(null);
       } finally {
-        if (active && requestId === authCheckId) {
+        if (active && currentRequest === requestId) {
           setLoading(false);
         }
       }
-    }
+    };
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      // Token refreshes do not require reloading the user's profile.
-      if (event === "TOKEN_REFRESHED") return;
-
-      const requestId = ++authCheckId;
+      if (event === "TOKEN_REFRESHED") {
+        return;
+      }
 
       if (!session?.user) {
-        setRole(null);
+        requestId++;
+
         setProfile(null);
+        setRole(null);
         setLoading(false);
+
         return;
       }
 
-      void getUserRole(session.user.id, requestId);
+      setLoading(true);
+
+      // Load profile after the Supabase auth callback.
+      setTimeout(() => {
+        if (active) {
+          void loadUserProfile(session.user.id);
+        }
+      }, 0);
     });
 
-    // Check the existing session.
-    const initialRequestId = authCheckId;
+    const checkSession = async () => {
+      try {
+        const {
+          data: { session },
+          error,
+        } = await supabase.auth.getSession();
 
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active || initialRequestId !== authCheckId) return;
+        if (error) {
+          throw error;
+        }
 
-      if (error) {
-        console.error("Session error:", error);
+        if (!active) {
+          return;
+        }
 
-        setRole(null);
+        if (session?.user) {
+          await loadUserProfile(session.user.id);
+        } else {
+          setProfile(null);
+          setRole(null);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Error checking session:", error);
+
+        if (!active) {
+          return;
+        }
+
         setProfile(null);
-        setLoading(false);
-        return;
-      }
-
-      const userId = data.session?.user.id;
-
-      if (!userId) {
         setRole(null);
-        setProfile(null);
         setLoading(false);
-        return;
       }
+    };
 
-      const requestId = ++authCheckId;
-      void getUserRole(userId, requestId);
-    });
+    void checkSession();
 
     return () => {
       active = false;
@@ -130,107 +204,184 @@ function App() {
     };
   }, []);
 
-  const handleLogout = async () => {
-    setLoggingOut(true);
+  // Close the mobile sidebar whenever the page changes
+  useEffect(() => {
+    setIsSidebarOpen(false);
+  }, [location.pathname]);
 
+  // =========================================
+  // LOGOUT
+  // =========================================
+
+  const handleLogout = async () => {
     try {
       const { error } = await supabase.auth.signOut();
 
       if (error) {
-        console.error("Logout error:", error);
-        return;
+        throw error;
       }
 
       setRole(null);
       setProfile(null);
+      setShowLogoutModal(false);
+      setIsSidebarOpen(false);
 
-      navigate("/", { replace: true });
+      navigate("/homepage", { replace: true });
     } catch (error) {
       console.error("Logout error:", error);
-    } finally {
-      setLoggingOut(false);
     }
   };
 
-  const handleConfirmLogout = async () => {
-    await handleLogout();
-    setShowLogoutConfirm(false);
+  // =========================================
+  // SIDEBAR CONTROLS
+  // =========================================
+
+  const handleToggleSidebar = () => {
+    setIsSidebarOpen((previous) => !previous);
   };
 
+  // Guest accounts are stored as "guest" in App but use the public navbar.
+  const sidebarRole: UserRole | null =
+    role === "guest" ? null : role;
+
+  const isLoggedIn = role === "student" || role === "admin";
+
+  // =========================================
+  // SIDEBAR VISIBILITY
+  // =========================================
+
+  // These pages never show the sidebar
+  const alwaysHideSidebarPages = [
+    "/",
+    "/homepage",
+    "/login",
+    "/register",
+  ];
+
+  // These pages show the sidebar only for logged-in users
+  const sidebarWhenLoggedInPages = [
+    "/browse-food",
+    "/explore",
+    "/about",
+    "/contact",
+  ];
+
+  const hideSidebar =
+    alwaysHideSidebarPages.includes(location.pathname) ||
+    (!isLoggedIn && sidebarWhenLoggedInPages.includes(location.pathname));
+
+  const isDashboardLayout = !hideSidebar;
+
+  // =========================================
+  // LOADING
+  // =========================================
+
   if (loading) {
-    return <p className="info-message">Loading account...</p>;
+    return <div className="info-message">Loading account...</div>;
   }
 
+  // =========================================
+  // APPLICATION ROUTES
+  // =========================================
+
   return (
-    <>
-      {/* LOGOUT CONFIRMATION MODAL */}
-      <ConfirmationModal
-        isOpen={showLogoutConfirm}
-        title="Confirm Logout"
-        message="Are you sure you want to log out of your KaonTa account?"
-        confirmText="Yes, Logout"
-        cancelText="Cancel"
-        isLoading={loggingOut}
-        loadingText="Logging out..."
-        onConfirm={handleConfirmLogout}
-        onCancel={() => setShowLogoutConfirm(false)}
-      />
-
+    <div
+      className={`app-container${
+        isDashboardLayout ? " authenticated-app" : ""
+      }`}
+    >
       <Navbar
-        role={role}
-        isSidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
-        onRequestLogout={handleRequestLogout}
+        role={sidebarRole}
+        isSidebarOpen={isSidebarOpen}
+        onToggleSidebar={handleToggleSidebar}
+        onRequestLogout={() => setShowLogoutModal(true)}
       />
 
-      <div className={`sidebar-layout ${hideSidebar ? "no-sidebar" : ""}`}>
-        {(!hideSidebar || role === null) && (
-          <>
-            <Sidebar
-              role={role}
-              username={profile?.username ?? null}
-              isOpen={sidebarOpen}
-              onRequestLogout={handleRequestLogout}
-            />
+      {!hideSidebar && (
+        <Sidebar
+          role={sidebarRole}
+          username={profile?.username ?? null}
+          isOpen={isSidebarOpen}
+          onRequestLogout={() => setShowLogoutModal(true)}
+        />
+      )}
 
-            {role !== null && sidebarOpen && (
-              <button
-                type="button"
-                className="sidebar-overlay"
-                aria-label="Close sidebar"
-                onClick={() => setSidebarOpen(false)}
-              />
-            )}
-          </>
-        )}
-
-        <main className="main-content">
+      <main className="main-content">
+        <div className="page-content">
           <Routes>
-            <Route path="/" element={<Home role={role} />} />
+            <Route path="/" element={<Navigate to="/homepage" replace />} />
 
-            {/* Registration stays visible even if Supabase
-                temporarily creates a session. */}
+            <Route path="/homepage" element={<Home role={null} />} />
+
+            <Route path="/login" element={<Login />} />
+
             <Route path="/register" element={<Register />} />
 
-            {/* Logged-in users cannot access the login page. */}
             <Route
-              path="/login"
-              element={role ? <Navigate to="/" replace /> : <Login />}
+              path="/student-dashboard"
+              element={
+                <ProtectedRoute
+                  role={role}
+                  allowedRoles={["student"]}
+                  loading={loading}
+                >
+                  <StudentDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/guest-dashboard"
+              element={
+                <ProtectedRoute
+                  role={role}
+                  allowedRoles={["guest"]}
+                  loading={loading}
+                >
+                  <GuestDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin-dashboard"
+              element={
+                <ProtectedRoute
+                  role={role}
+                  allowedRoles={["admin"]}
+                  loading={loading}
+                >
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
             />
 
             <Route path="/browse-food" element={<Explore />} />
+            <Route path="/explore" element={<Explore />} />
 
             <Route
               path="/add-food"
               element={
-                role === "student" ? (
+                <ProtectedRoute
+                  role={role}
+                  allowedRoles={["student"]}
+                  loading={loading}
+                >
                   <AddFoodEntry />
-                ) : (
-                  <Navigate
-                    to={role === "admin" ? "/admin-dashboard" : "/login"}
-                    replace
-                  />
-                )
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/manage-food"
+              element={
+                <ProtectedRoute
+                  role={role}
+                  allowedRoles={["student", "admin"]}
+                  loading={loading}
+                >
+                  <ManageFoodEntries />
+                </ProtectedRoute>
               }
             />
 
@@ -238,35 +389,21 @@ function App() {
 
             <Route path="/contact" element={<Contact />} />
 
-            <Route
-              path="/manage-food"
-              element={
-                role === "student" || role === "admin" ? (
-                  <ManageFoodEntries />
-                ) : (
-                  <Navigate to="/login" replace />
-                )
-              }
-            />
-
-            <Route
-              path="/admin-dashboard"
-              element={
-                role === "admin" ? (
-                  <AdminDashboard />
-                ) : (
-                  <Navigate to={role === "student" ? "/" : "/login"} replace />
-                )
-              }
-            />
-
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/homepage" replace />} />
           </Routes>
+        </div>
 
-          <Footer />
-        </main>
-      </div>
-    </>
+        <Footer />
+      </main>
+
+      <ConfirmationModal
+        isOpen={showLogoutModal}
+        title="Confirm Logout"
+        message="Are you sure you want to log out?"
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutModal(false)}
+      />
+    </div>
   );
 }
 

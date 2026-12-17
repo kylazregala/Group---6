@@ -457,21 +457,30 @@ function AddFoodEntry() {
 
   // USER INTERFACE
   return (
-    <main className="page-container add-food-page">
-      {message && (
-        <div
-          ref={notificationRef}
-          className={`form-feedback top-notification ${
-            messageType === "success" ? "success" : "error"
-          }`}
-          role="status"
-          aria-live="polite"
-        >
-          <span>{message}</span>
-        </div>
-      )}
-
+        <main className="page-container add-food-page">
       <div className="add-food-heading">
+        {message && (
+          <div
+            ref={notificationRef}
+            className={`form-feedback inline-notification ${
+              messageType === "success" ? "success" : "error"
+            }`}
+            role={messageType === "error" ? "alert" : "status"}
+            aria-live="polite"
+          >
+            <span>{message}</span>
+
+            <button
+              type="button"
+              className="notification-close"
+              onClick={clearNotification}
+              aria-label="Dismiss message"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
         <p className="eyebrow">SHARE SOMETHING DELICIOUS</p>
         <h1>Add Food Entry</h1>
 
