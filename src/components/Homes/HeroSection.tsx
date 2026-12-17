@@ -1,9 +1,9 @@
-
 import { Link } from "react-router-dom";
 
 function HeroSection() {
   return (
     <section
+      className="home-hero-section"
       style={{
         background: "#ffffff",
         border: "1px solid #e6dfd5",
@@ -16,7 +16,7 @@ function HeroSection() {
         marginBottom: "28px",
       }}
     >
-      <div>
+      <div className="home-hero-content">
         <span className="hero-label">WELCOME TO KAONTA</span>
         <h1 style={{ marginTop: "8px", marginBottom: "12px" }}>
           Gutom ka? <span>KaonTa!</span>
@@ -26,7 +26,7 @@ function HeroSection() {
           favorites, and manage your food entries in one place.
         </p>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+        <div className="home-hero-actions" style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
           <Link to="/browse-food" className="primary-btn">
             Browse Food Spots
           </Link>
@@ -34,6 +34,7 @@ function HeroSection() {
       </div>
 
       <div
+        className="home-hero-card"
         style={{
           borderRadius: "12px",
           overflow: "hidden",
@@ -41,7 +42,7 @@ function HeroSection() {
           background: "#faf8f5",
         }}
       >
-        <img
+        <img  
           src="https://images.cookjunkie.com/recipes/ab51de26fd2a7dcd30a858eb38995559fcf14970e3eab76ec583856e333e3ec4.jpg"
           alt="Filipino beef tapsilog with garlic rice and fried egg"
           style={{

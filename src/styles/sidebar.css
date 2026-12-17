@@ -70,22 +70,24 @@
   justify-content: center;
   margin-top: auto;
   padding: 11px 20px;
-  color: #fff;
-  background: #b86b24;
-  border: none;
+
+  color: #b86b24;
+  background: transparent;
+  border: 1px solid #b86b24;
   border-radius: 8px;
+
   box-shadow: none;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
-  transition: background 0.2s ease;
+
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .sidebar-content .sidebar-logout:hover {
   color: #fff;
-  background: #96541b;
+  background: #b86b24;
   box-shadow: none;
-  transform: none;
 }
 
 /* =====================================
@@ -131,7 +133,7 @@
   /* Authenticated student/admin drawer */
   .sidebar-wrapper.mobile-drawer {
     position: fixed;
-    top: 78px;
+    top: 70px;
     left: 0;
     bottom: 0;
     width: min(280px, 85vw);
@@ -173,12 +175,12 @@
 
   .sidebar-overlay {
     position: fixed;
-    top: 78px;
+    top: 70px;
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
-    height: calc(100% - 78px);
+    height: calc(100% - 70px);
     padding: 0;
     border: none;
     background: rgba(0, 0, 0, 0.35);

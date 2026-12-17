@@ -19,15 +19,7 @@ function Navbar({
   return (
     <>
       <header className="navbar">
-        <div
-          className="navbar-inner"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-          }}
-        >
+        <div className="navbar-inner">
           <div className="navbar-brand-group">
             <button
               type="button"
@@ -98,7 +90,6 @@ function Navbar({
             </nav>
           ) : (
             <nav className="nav-links" aria-label="Account actions">
-              <ThemeToggle />
               <button
                 type="button"
                 className="register-button desktop-logout"
@@ -106,6 +97,7 @@ function Navbar({
               >
                 Logout
               </button>
+              <ThemeToggle />
             </nav>
           )}
         </div>

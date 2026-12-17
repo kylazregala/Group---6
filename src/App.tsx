@@ -193,7 +193,7 @@ function App() {
               onRequestLogout={handleRequestLogout}
             />
 
-            {role !== null && sidebarOpen && (
+            {sidebarOpen && (
               <button
                 type="button"
                 className="sidebar-overlay"
