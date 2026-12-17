@@ -3,9 +3,10 @@ import { NavLink } from "react-router-dom";
 
 type StudentSidebarProps = {
   username: string | null;
+  onLogout: () => void;
 };
 
-function StudentSidebar({ username }: StudentSidebarProps) {
+function StudentSidebar({ username, onLogout }: StudentSidebarProps) {
   return (
     <>
       <NavLink to="/" className="register-button">
@@ -23,6 +24,15 @@ function StudentSidebar({ username }: StudentSidebarProps) {
       <NavLink to="/manage-food" className="register-button">
         Manage Food Entries
       </NavLink>
+
+      {/* Visible only on mobile layout */}
+      <button
+        type="button"
+        className="register-button mobile-logout"
+        onClick={onLogout}
+      >
+        Logout
+      </button>
     </>
   );
 }
