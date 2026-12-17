@@ -16,6 +16,10 @@ function Login() {
   });
 
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({
+  email: false,
+  password: false,
+ });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [successNotification, setSuccessNotification] = useState(false);
@@ -61,6 +65,30 @@ function Login() {
     e.preventDefault();
 
     if (loading) return;
+        const email = formData.email.trim();
+    const password = formData.password;
+    const missingEmail = !email;
+    const missingPassword = !password;
+
+    if (missingEmail || missingPassword) {
+      setFieldErrors({ email: missingEmail, password: missingPassword });
+
+      if (missingEmail && missingPassword) {
+        setError("Please complete all fields.");
+      } else if (missingEmail) {
+        setError("Please enter your email address.");
+      } else {
+        setError("Please enter your password.");
+      }
+
+      return;
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setFieldErrors({ email: true, password: false });
+      setError("Please enter a valid email address.");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -186,7 +214,7 @@ function Login() {
           <button
             type="submit"
             className="primary-button full-width"
-            disabled={loading || !formData.email || !formData.password}
+            disabled={loading}
           >
             {loading ? "Logging in..." : "Login"}
           </button>
