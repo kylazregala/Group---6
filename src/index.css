@@ -1810,3 +1810,29 @@ footer p {
   transform: translateY(0);
   box-shadow: none;
 }
+
+/* Sidebar Logout - Mobile Only */
+.mobile-logout {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .mobile-logout {
+    display: block !important;
+  }
+}
+
+.navbar nav a.nav-cta {
+  padding: 11px 20px;
+  color: #fff;
+  background: #b86b24;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.navbar nav a.nav-cta:hover,
+.navbar nav a.nav-cta.active {
+  color: #fff;
+  background: #96541b;
+}
