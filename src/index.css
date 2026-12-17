@@ -70,7 +70,7 @@ button {
 .navbar {
   width: 100%;
   min-height: 78px;
-    padding: 16px 7% 16px 3%;
+  padding: 16px 5%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -658,7 +658,7 @@ footer p {
   }
 
   .navbar {
-        padding: 16px 5% 16px 2%;
+   padding: 16px 5%;
   }
 
   .navbar nav {
