@@ -519,8 +519,8 @@ textarea:disabled {
   max-width: 450px;
   padding: 40px;
   background: #fff;
-  border: 1px solid #eee7dc;
-  border-radius: 18px;
+  border: 1px solid #e6dfd5;
+  border-radius: 16px;
   box-shadow: 0 8px 30px rgba(60, 45, 25, 0.07);
 }
 
