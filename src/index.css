@@ -1771,3 +1771,42 @@ footer p {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* =========================================
+   ADD FOOD - CHOOSE IMAGE BUTTON
+========================================= */
+
+.add-food-page .image-upload-area label.upload-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 145px;
+  padding: 12px 26px !important;
+  margin: 5px 0 !important;
+
+  background: #b86b24 !important;
+  color: #ffffff !important;
+  border: 1px solid #b86b24 !important;
+  border-radius: 8px !important;
+
+  font-family: inherit;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-align: center;
+  cursor: pointer !important;
+  transition: all 0.2s ease;
+}
+
+.add-food-page .image-upload-area label.upload-button:hover {
+  background: #96541b !important;
+  border-color: #96541b !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(184, 107, 36, 0.18);
+}
+
+.add-food-page .image-upload-area label.upload-button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}

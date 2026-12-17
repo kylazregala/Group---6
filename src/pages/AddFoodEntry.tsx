@@ -666,48 +666,55 @@ function AddFoodEntry() {
             Food Image <small>(Optional)</small>
           </label>
 
-          <div
-            className={`image-upload-area ${
-              isDragging ? "drag-active" : ""
-            }`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-          >
-            <div className="upload-icon">↓</div>
+          {/* Keep file input mounted so Remove can reset it */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            id="foodImage"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleImageChange}
+            hidden
+            disabled={isSubmitting || isCompressing || !!image}
+          />
 
-            <p>Drag and drop your food image here</p>
-            <span>or</span>
+          {/* SHOW UPLOAD BOX ONLY WHEN NO IMAGE IS SELECTED */}
+          {!image && (
+            <div
+              className={`image-upload-area ${
+                isDragging ? "drag-active" : ""
+              }`}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              <div className="upload-icon">↓</div>
 
-            <label htmlFor="foodImage" className="upload-button">
-              Choose Image
-            </label>
+              <p>Drag and drop your food image here</p>
+              <span>or</span>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              id="foodImage"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleImageChange}
-              hidden
-              disabled={
-                isSubmitting || isCompressing || !!image
-              }
-            />
+              <label htmlFor="foodImage" className="upload-button">
+                Choose Image
+              </label>
 
-            <small>Maximum original image size: 5MB</small>
+              <small>Maximum original image size: 5MB</small>
 
-            {isCompressing && (
-              <small>Compressing image, please wait...</small>
-            )}
-          </div>
+              {isCompressing && (
+                <small>Compressing image, please wait...</small>
+              )}
+            </div>
+          )}
 
+          {/* SHOW SELECTED IMAGE INSTEAD OF UPLOAD BOX */}
           {image && imagePreview && (
             <div className="image-preview">
-              <img src={imagePreview} alt="Selected food preview" />
+              <img
+                src={imagePreview}
+                alt="Selected food preview"
+              />
 
               <div className="image-preview-info">
                 <p>{image.name}</p>
+
                 <small>
                   {(image.size / (1024 * 1024)).toFixed(2)} MB · WebP
                 </small>
