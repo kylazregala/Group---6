@@ -107,101 +107,28 @@
 
 
 /* =========================================
-   IMAGE UPLOAD AREA
+   IMAGE UPLOAD
    ========================================= */
 
-.add-food-page .image-upload-area {
+.add-food-page input[type="file"] {
   width: 100%;
-  min-height: 240px;
   box-sizing: border-box;
-  padding: 30px 20px;
+  padding: 16px;
   border: 1.5px dashed #ddc9b5;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fffaf4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 10px;
-  transition: 0.2s ease;
+  color: #776b5d;
 }
 
-.add-food-page .image-upload-area.drag-active {
-  border-color: #c16b20;
-  background: #fff2e3;
-  box-shadow: 0 0 0 3px rgba(193, 107, 32, 0.10);
-}
-
-.add-food-page .upload-icon {
-  width: 55px;
-  height: 55px;
-  border-radius: 50%;
-  background: #f7ead7;
-  color: #b87932;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  font-weight: 400;
-  margin-bottom: 3px;
-}
-
-.add-food-page .image-upload-area p {
-  color: #37312a;
-  font-size: 17px;
-  font-weight: 500;
-  margin: 0;
-}
-
-.add-food-page .image-upload-area > span {
-  color: #77716a;
-  font-size: 14px;
-  margin: 1px 0;
-}
-
-/* CHOOSE IMAGE BUTTON */
-
-.add-food-page .image-upload-area .upload-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  padding: 11px 25px;
-  margin: 2px 0;
+.add-food-page input[type="file"]::file-selector-button {
   background: #c16b20;
-  color: #ffffff;
-  border: 1px solid #c16b20;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 15px;
+  margin-right: 12px;
+  font-weight: 600;
   cursor: pointer;
-  text-align: center;
-  transition: all 0.2s ease;
-}
-
-.add-food-page .image-upload-area .upload-button:hover {
-  background: #a95717;
-  border-color: #a95717;
-  transform: translateY(-2px);
-  box-shadow: 0 5px 12px rgba(193, 107, 32, 0.18);
-}
-
-.add-food-page .image-upload-area .upload-button:active {
-  transform: translateY(0);
-  box-shadow: none;
-}
-
-.add-food-page .image-upload-area > small {
-  color: #898178;
-  font-size: 12px;
-  margin-top: 2px;
-}
-
-/* Hidden file input */
-.add-food-page .image-upload-area input[type="file"] {
-  display: none;
 }
 
 
@@ -343,36 +270,47 @@
    ========================================= */
 
 .add-food-page .top-notification {
+  /* Fixed to the viewport */
   position: fixed !important;
+
+  /* Position */
   top: 90px !important;
   left: 50% !important;
   right: auto !important;
   bottom: auto !important;
 
+  /* Size */
   width: min(90%, 500px) !important;
   max-width: 500px;
   min-height: 55px;
   box-sizing: border-box;
 
+  /* Layout */
   display: flex !important;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 
+  /* Appearance */
   padding: 15px 20px;
   border-radius: 10px;
 
+  /* Override form grid positioning */
   grid-column: unset !important;
   margin: 0 !important;
 
+  /* Visibility */
   z-index: 2147483647 !important;
   visibility: visible;
   opacity: 1;
 
+  /* Shadow */
   box-shadow: 0 6px 25px rgba(0, 0, 0, 0.18);
 
+  /* Animation */
   animation: notificationSlideDown 0.3s ease-out;
 
+  /* Interaction */
   pointer-events: auto;
 }
 
@@ -477,15 +415,6 @@
     width: 100%;
     height: 180px;
   }
-
-  .add-food-page .image-upload-area {
-    min-height: 220px;
-    padding: 25px 15px;
-  }
-
-  .add-food-page .image-upload-area p {
-    font-size: 15px;
-  }
 }
 
 
@@ -505,85 +434,4 @@
   .add-food-page .notification-message {
     font-size: 13px;
   }
-}
-
-
-/* =========================================
-   KAONTA - ADD FOOD ENTRY VALIDATION
-   ========================================= */
-
-/* Red validation message */
-
-.add-food-page .form-group small[role="alert"] {
-  display: block !important;
-  color: #dc2626 !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  margin-top: 7px !important;
-  line-height: 1.4 !important;
-}
-
-/* Invalid field appearance */
-
-.add-food-page input[aria-invalid="true"],
-.add-food-page select[aria-invalid="true"],
-.add-food-page textarea[aria-invalid="true"] {
-  border: 1.5px solid #dc2626 !important;
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
-  outline: none !important;
-}
-
-/* Invalid field while focused */
-
-.add-food-page input[aria-invalid="true"]:focus,
-.add-food-page select[aria-invalid="true"]:focus,
-.add-food-page textarea[aria-invalid="true"]:focus {
-  border-color: #dc2626 !important;
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
-}
-
-/* =========================================
-   FORCE CHOOSE IMAGE BUTTON DESIGN
-   ========================================= */
-
-.add-food-page .image-upload-area label.upload-button {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-
-  width: auto !important;
-  min-width: 145px !important;
-  box-sizing: border-box !important;
-
-  padding: 12px 26px !important;
-  margin: 5px 0 !important;
-
-  background-color: #c16b20 !important;
-  color: #ffffff !important;
-
-  border: 1px solid #c16b20 !important;
-  border-radius: 8px !important;
-
-  font-family: inherit !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-
-  text-align: center !important;
-  cursor: pointer !important;
-
-  transition: all 0.2s ease !important;
-}
-
-.add-food-page .image-upload-area label.upload-button:hover {
-  background-color: #a95717 !important;
-  border-color: #a95717 !important;
-  color: #ffffff !important;
-
-  transform: translateY(-2px);
-  box-shadow: 0 5px 12px rgba(193, 107, 32, 0.18);
-}
-
-.add-food-page .image-upload-area label.upload-button:active {
-  transform: translateY(0);
-  box-shadow: none;
 }
