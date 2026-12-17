@@ -52,15 +52,19 @@ function Login() {
     }
   }, [location.state, location.pathname, navigate]);
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
 
+    setFieldErrors((prev) => ({
+      ...prev,
+      [e.target.name]: false,
+    }));
+
     setError("");
   };
-
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -172,6 +176,8 @@ function Login() {
             autoComplete="email"
             autoFocus
             disabled={loading}
+            className={fieldErrors.email ? "input-error" : ""}
+            aria-invalid={fieldErrors.email}
             required
           />
 
@@ -195,6 +201,8 @@ function Login() {
               autoComplete="current-password"
               disabled={loading}
               style={{ paddingRight: "46px" }}
+              className={fieldErrors.password ? "input-error" : ""}
+              aria-invalid={fieldErrors.password}
               required
             />
 
