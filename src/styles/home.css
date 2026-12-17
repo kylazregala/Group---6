@@ -165,32 +165,85 @@
 
 @media (max-width: 700px) {
   .top-food-section {
-    padding: 60px 20px;
+    padding: 48px 16px;
+  }
+
+  .top-food-section .section-heading {
+    margin-bottom: 24px;
   }
 
   .top-food-carousel {
-    gap: 8px;
+    position: relative;
+    display: block;
+    container-type: inline-size;
+  }
+
+  .carousel-arrow {
+    position: absolute;
+    top: min(37.5cqw, 170px); /* half of the image height */
+    z-index: 2;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #b86b24;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(236, 217, 195, 0.9);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .carousel-arrow:first-child {
+    left: 10px;
+  }
+
+  .carousel-arrow:last-child {
+    right: 10px;
   }
 
   .top-food-card {
     grid-template-columns: 1fr;
+    min-height: 0;
+    border-radius: 16px;
   }
 
-  .top-food-image {
-    min-height: 220px;
+  .top-food-image,
+  .top-food-image.skeleton {
+    height: min(75cqw, 340px);
+    min-height: 0;
   }
 
   .top-food-details {
-    padding: 23px;
+    padding: 22px 20px 24px;
+    gap: 14px;
   }
 
   .top-food-details h3 {
-    font-size: 21px;
+    font-size: 22px;
+    line-height: 1.3;
   }
 
-  .carousel-arrow {
-    width: 34px;
-    height: 34px;
-    font-size: 12px;
+  .top-food-price {
+    font-size: 20px;
+  }
+
+  .top-food-details p {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .top-food-count {
+    font-size: 13px;
+    padding-top: 4px;
+  }
+
+  .top-food-details .primary-btn {
+    width: 100%;
+    margin-top: 6px;
+    text-align: center;
+    justify-content: center;
   }
 }
