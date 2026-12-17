@@ -1,3 +1,4 @@
+
 import { Link, NavLink } from "react-router-dom";
 import type { UserRole } from "../types";
 import ThemeToggle from "./ThemeToggle";
@@ -15,100 +16,142 @@ function Navbar({
   onToggleSidebar,
   onRequestLogout,
 }: NavbarProps) {
+  const closeSidebar = () => {
+    if (isSidebarOpen) {
+      onToggleSidebar();
+    }
+  };
+
+  const navLinks = [
+    { to: "/", label: "Home", end: true },
+    { to: "/about", label: "About" },
+    { to: "/contact", label: "Contact" },
+    { to: "/login", label: "Login" },
+    { to: "/register", label: "Register" },
+  ];
+
   return (
     <>
       <header className="navbar">
-        <div
-          className="navbar-inner"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-          }}
+        <div className="navbar-inner">
+
+          {/* Mobile Hamburger - Left */}
+          <button
+            type="button"
+            className="sidebar-toggle"
+            aria-label={isSidebarOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isSidebarOpen}
+            aria-controls="mobile-navigation"
+            onClick={onToggleSidebar}
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          {/* KaonTa Logo */}
+          <Link to="/" className="brand" onClick={closeSidebar}>
+            <span className="brand-icon">🍴</span>
+            <span className="brand-text">KaonTa</span>
+          </Link>
+
+          {/* Desktop Navigation and Theme Toggle */}
+          <div className="navbar-actions">
+
+            <nav className="nav-links" aria-label="Main navigation">
+              {navLinks.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.end}
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""} ${
+                      link.to === "/register" ? "nav-cta" : ""
+                    }`
+                  }
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+
+              {role !== null && (
+                <button
+                  type="button"
+                  className="desktop-logout"
+                  onClick={onRequestLogout}
+                >
+                  Logout
+                </button>
+              )}
+            </nav>
+
+            {/* Theme Toggle - Right */}
+            <div className="navbar-theme-toggle">
+              <ThemeToggle />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Sidebar */}
+      <div
+        className={`mobile-sidebar-overlay ${
+          isSidebarOpen ? "show" : ""
+        }`}
+        onClick={closeSidebar}
+        aria-hidden={!isSidebarOpen}
+      >
+        <aside
+          id="mobile-navigation"
+          className={`mobile-sidebar ${isSidebarOpen ? "open" : ""}`}
+          onClick={(event) => event.stopPropagation()}
+          aria-label="Mobile navigation"
         >
-          <div className="navbar-brand-group">
+          <div className="mobile-sidebar-header">
+            <Link to="/" className="mobile-sidebar-brand" onClick={closeSidebar}>
+              🍴 KaonTa
+            </Link>
+
             <button
               type="button"
-              className="sidebar-toggle"
-              aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
-              aria-expanded={isSidebarOpen}
-              aria-controls="app-sidebar"
-              onClick={onToggleSidebar}
+              className="mobile-sidebar-close"
+              onClick={closeSidebar}
+              aria-label="Close menu"
             >
-              <span></span>
-              <span></span>
-              <span></span>
+              ×
             </button>
-
-            <Link to="/" className="brand">
-              <span className="brand-icon">🍴</span>
-              <span className="brand-text">KaonTa</span>
-            </Link>
           </div>
 
-          {role === null ? (
-            <nav
-              className="nav-links guest-nav-links"
-              aria-label="Main navigation"
-            >
+          <nav className="mobile-sidebar-links">
+            {navLinks.map((link) => (
               <NavLink
-                to="/"
-                end
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                onClick={closeSidebar}
                 className={({ isActive }) =>
-                  isActive ? "nav-link active" : "nav-link"
+                  `mobile-sidebar-link ${isActive ? "active" : ""}`
                 }
               >
-                Home
+                {link.label}
               </NavLink>
-              <NavLink
-                to="/about"
-                className={({ isActive }) =>
-                  isActive ? "nav-link active" : "nav-link"
-                }
-              >
-                About
-              </NavLink>
-              <NavLink
-                to="/contact"
-                className={({ isActive }) =>
-                  isActive ? "nav-link active" : "nav-link"
-                }
-              >
-                Contact
-              </NavLink>
-              <NavLink
-                to="/login"
-                className={({ isActive }) =>
-                  isActive ? "nav-link active" : "nav-link"
-                }
-              >
-                Login
-              </NavLink>
-              <NavLink
-                to="/register"
-                className={({ isActive }) =>
-                  isActive ? "nav-link nav-cta active" : "nav-link nav-cta"
-                }
-              >
-                Register
-              </NavLink>
-              <ThemeToggle />
-            </nav>
-          ) : (
-            <nav className="nav-links" aria-label="Account actions">
-              <ThemeToggle />
+            ))}
+
+            {role !== null && (
               <button
                 type="button"
-                className="register-button desktop-logout"
-                onClick={onRequestLogout}
+                className="mobile-sidebar-logout"
+                onClick={() => {
+                  closeSidebar();
+                  onRequestLogout();
+                }}
               >
                 Logout
               </button>
-            </nav>
-          )}
-        </div>
-      </header>
+            )}
+          </nav>
+        </aside>
+      </div>
     </>
   );
 }
