@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import type { UserRole } from "../types";
 
 type SidebarProps = {
@@ -51,9 +51,12 @@ function Sidebar({
       aria-label="Sidebar navigation"
     >
       <div className="sidebar-content">
-        <div className="sidebar-greeting">
+        <Link
+          to={role === "admin" ? "/admin-dashboard" : "/student-dashboard"}
+          style={{cursor:"pointer"}}
+          className="sidebar-greeting">
           Hello, {username ?? "there"}!
-        </div>
+        </Link>
 
         <nav className="sidebar-nav">
           {links.map((link) => (
