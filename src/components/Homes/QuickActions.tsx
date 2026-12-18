@@ -9,8 +9,7 @@ function QuickActions() {
         <h3>Budget-Friendly</h3>
 
         <p>
-          Pangita og pagkaon nga sakto sa imong
-          allowance kada adlaw.
+          Find meals that fit your daily allowance between classes.
         </p>
 
         <Link to="/browse-food">
@@ -22,8 +21,8 @@ function QuickActions() {
         <h3>Share a Spot</h3>
 
         <p>
-          Naa kay nahibaw-an nga lami ug barato nga
-          kan-anan? I-post diri.
+          Know a great and affordable food spot? Submit a new 
+          entry here.
         </p>
 
         <Link to="/add-food">
@@ -35,8 +34,8 @@ function QuickActions() {
         <h3>About & Contact</h3>
 
         <p>
-          Basaha ang detalye bahin sa KaonTa o
-          kontaka ang team sa lahi nga page.
+          Learn more about KaonTa or reach out to the team on
+          their dedicated page.
         </p>
 
         <div className="home-action-links">
