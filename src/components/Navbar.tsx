@@ -1,4 +1,3 @@
-
 import { Link, NavLink } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import type { UserRole } from "../types";
@@ -36,7 +35,6 @@ function Navbar({
     <>
       <header className="navbar">
         <div className="navbar-inner">
-
           <button
             type="button"
             className="sidebar-toggle"
@@ -50,7 +48,13 @@ function Navbar({
           </button>
 
           <Link
-            to="/homepage"
+            to={
+              role === "student"
+                ? "/student-dashboard"
+                : role === "admin"
+                  ? "/admin-dashboard"
+                  : "/homepage"
+            }
             className="brand"
             onClick={closeSidebar}
           >
@@ -98,17 +102,13 @@ function Navbar({
       {/* Mobile navigation for guests */}
       {!isLoggedIn && (
         <div
-          className={`mobile-sidebar-overlay ${
-            isSidebarOpen ? "show" : ""
-          }`}
+          className={`mobile-sidebar-overlay ${isSidebarOpen ? "show" : ""}`}
           onClick={closeSidebar}
           aria-hidden={!isSidebarOpen}
         >
           <aside
             id="mobile-navigation"
-            className={`mobile-sidebar ${
-              isSidebarOpen ? "open" : ""
-            }`}
+            className={`mobile-sidebar ${isSidebarOpen ? "open" : ""}`}
             onClick={(event) => event.stopPropagation()}
             aria-label="Mobile navigation"
           >
@@ -139,9 +139,7 @@ function Navbar({
                   end={link.end}
                   onClick={closeSidebar}
                   className={({ isActive }) =>
-                    `mobile-sidebar-link ${
-                      isActive ? "active" : ""
-                    }`
+                    `mobile-sidebar-link ${isActive ? "active" : ""}`
                   }
                 >
                   {link.label}
