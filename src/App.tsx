@@ -241,8 +241,7 @@ function App() {
   };
 
   // Guest accounts are stored as "guest" in App but use the public navbar.
-  const sidebarRole: UserRole | null =
-    role === "guest" ? null : role;
+  const sidebarRole: UserRole | null = role === "guest" ? null : role;
 
   const isLoggedIn = role === "student" || role === "admin";
 
@@ -251,12 +250,7 @@ function App() {
   // =========================================
 
   // These pages never show the sidebar
-  const alwaysHideSidebarPages = [
-    "/",
-    "/homepage",
-    "/login",
-    "/register",
-  ];
+  const alwaysHideSidebarPages = ["/", "/homepage", "/login", "/register"];
 
   // These pages show the sidebar only for logged-in users
   const sidebarWhenLoggedInPages = [
@@ -311,7 +305,18 @@ function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/homepage" replace />} />
 
-            <Route path="/homepage" element={<Home role={null} />} />
+            <Route
+              path="/homepage"
+              element={
+                role === "student" ? (
+                  <Navigate to="/student-dashboard" replace />
+                ) : role === "admin" ? (
+                  <Navigate to="/admin-dashboard" replace />
+                ) : (
+                  <Home role={null} />
+                )
+              }
+            />
 
             <Route path="/login" element={<Login />} />
 
